@@ -30,6 +30,8 @@ static SpriteSet anemoneSpr;
 static SpriteSet coralSpr;
 #define SPR_ANEMONE 10
 #define SPR_CORAL   11
+#define SPR_CLOWN   12
+#define SPR_CHROMI  13
 static std::atomic<int> sprBuilding(-1);   // 正在后台构建的精灵 ID，-1 空闲
 
 inline const char* sprName(int bid) {
@@ -38,8 +40,8 @@ inline const char* sprName(int bid) {
     case SP_BETTA: return "betta";
     case SP_GOBY: return "goby";
     case SP_JELLY: return "jelly";
-    case SP_CLOWN: return "clown";
-    case SP_REEF: return "chromi";
+    case SPR_CLOWN: return "clown";
+    case SPR_CHROMI: return "chromi";
     case SPR_ANEMONE: return "anemone";
     case SPR_CORAL: return "coral";
   }
@@ -285,10 +287,10 @@ inline bool buildJellySprites() {
   return buildFishSprites(jellySpr, jellyTex, SP_JELLY, JELLY_SPR_N, 0, -35.0f, -60.0f, 35.0f, 65.0f, JELLY_SCALE, 20000);
 }
 inline bool buildClownSprites() {
-  return buildFishSprites(clownSpr, clownTex, SP_CLOWN, CLOWN_SPR_N, 0, -52.0f, -28.0f, 52.0f, 28.0f, CLOWN_SCALE, 15000);
+  return buildFishSprites(clownSpr, clownTex, SPR_CLOWN, CLOWN_SPR_N, 0, -52.0f, -28.0f, 52.0f, 28.0f, CLOWN_SCALE, 15000);
 }
 inline bool buildChromiSprites() {
-  return buildFishSprites(chromiSpr, chromisTex, SP_REEF, CHROMI_SPR_N, 0, -37.0f, -18.0f, 37.0f, 20.0f, CHROMI_SCALE, 10000);
+  return buildFishSprites(chromiSpr, chromisTex, SPR_CHROMI, CHROMI_SPR_N, 0, -37.0f, -18.0f, 37.0f, 20.0f, CHROMI_SCALE, 10000);
 }
 inline bool buildAnemoneSprites() {
   return buildFishSprites(anemoneSpr, anemoneTex, SPR_ANEMONE, ANEMONE_SPR_N, 0, -48.0f, -48.0f, 49.0f, 51.0f, ANEMONE_SCALE, 12000);
@@ -442,7 +444,7 @@ inline void drawJellySprite(float cx, float cy, float pitch, float clock, float 
 }
 
 inline void drawClownSprite(float cx, float cy, int dir, float pitch, float clock, float gape) {
-  if (clownSpr.built != SP_CLOWN && !buildClownSprites()) return;
+  if (clownSpr.built != SPR_CLOWN && !buildClownSprites()) return;
   int k = (int)(clock * CLOWN_SPR_N / 6.2831853f) % CLOWN_SPR_N;
   if (k < 0) k += CLOWN_SPR_N;
   blitSprite(clownSpr, k, cx, cy, dir, pitch);
@@ -455,7 +457,7 @@ inline void drawClownSprite(float cx, float cy, int dir, float pitch, float cloc
 }
 
 inline void drawChromiSprite(float cx, float cy, int dir, float pitch, float clock, float gape) {
-  if (chromiSpr.built != SP_REEF && !buildChromiSprites()) return;
+  if (chromiSpr.built != SPR_CHROMI && !buildChromiSprites()) return;
   int k = (int)(clock * CHROMI_SPR_N / 6.2831853f) % CHROMI_SPR_N;
   if (k < 0) k += CHROMI_SPR_N;
   blitSprite(chromiSpr, k, cx, cy, dir, pitch);
@@ -482,8 +484,8 @@ inline void startSpriteWarmup() {
     if (bettaSpr.built != SP_BETTA) buildBettaSprites();
     if (gobySpr.built != SP_GOBY) buildGobySprites();
     if (jellySpr.built != SP_JELLY) buildJellySprites();
-    if (clownSpr.built != SP_CLOWN) buildClownSprites();
-    if (chromiSpr.built != SP_REEF) buildChromiSprites();
+    if (clownSpr.built != SPR_CLOWN) buildClownSprites();
+    if (chromiSpr.built != SPR_CHROMI) buildChromiSprites();
     if (anemoneSpr.built != SPR_ANEMONE) buildAnemoneSprites();
     if (coralSpr.built != SPR_CORAL) buildCoralSprites();
     vTaskDelete(NULL);

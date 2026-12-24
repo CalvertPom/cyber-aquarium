@@ -3,7 +3,7 @@
   硬件：ESP32-S3-N16R8 + 1.54寸 ST7789 240x240 + 30mm 分光棱镜
   接线：与 Pocket Reef / CyberSheep / CyberIsland 完全一致的 8 针（见 config.h）
 
-  六种选择，可在手机上随时切换（三套场景主题：淡水 / 深海 / 珊瑚礁）：
+  五种选择，可在手机上随时切换（三套场景主题：淡水 / 深海 / 珊瑚礁）：
     1) 白蝴蝶鲤：温和，中上层缓慢巡游，浮水鱼粮撒在水面，抬头到水面一口口吞；
                   «逗它一下» 会兴奋地高速摆尾巡游并吐泡泡。
     2) 泰国斗鱼：半月大尾蓝底红边，浮在水面；吃斗鱼颗粒，吃完/逗它会张鳍展鳃示威，
@@ -12,10 +12,9 @@
                  吃沉底虾粮，沉到沙面后快速蹦过去一口吞掉。
     4) 夜光水母：深暗海水中悬浮，伞盖脉动收缩推进、触手滞后飘摆并透出青蓝荧光；
                   投喂浮游生物时伞盖对准光点滤食，「逗它一下」会加快脉动、荧光大盛。
-    5) 双小丑鱼：一对小丑鱼守着海葵，平时在海葵上方结伴游动、偶尔贴进触手；
-                  吃浮水薄片，「逗它一下」会一起躲回海葵两侧悬停急摆尾。
-    6) 珊瑚礁：珊瑚礁造景 + 海葵/软珊瑚随水流摇曳，三只蓝绿光鳃鱼结群巡游；
-               投撒珊瑚微粒时抢食，「逗它一下」会成群绕珊瑚礁快速环游。
+    5) 小丑鱼与珊瑚礁：海葵与软珊瑚在缸底随流摇曳，一对小丑鱼守着海葵结伴巡游，
+               三只蓝绿光鳃鱼绕珊瑚丛上方结群环游；吃浮水薄片，两条小丑鱼轮流游到水面吞下；
+               «逗它一下» 小丑鱼一起躲回海葵两侧触手里，光鳃鱼同时加速收拢绕礁环游。
 
   互动：手机网页（选鱼种 / 投喂 / 逗它一下 / 气泡开关）；BOOT 短按投喂，长按切换鱼种。
   画面：整帧内存缓冲 + 30MHz 一次整屏推送 + 固定 25 FPS；静态背景预渲染到 PSRAM，逐帧叠加动态元素。
@@ -96,7 +95,7 @@ uint32_t jNextWander = 0, jGulpStart = 0, jExciteStart = 0;
 int   jLock = -1;
 bool  jFeedPrev = false;
 
-// 双小丑鱼 / 珊瑚礁小鱼的通用状态
+// 小丑鱼与珊瑚礁：小鱼的通用状态
 struct PetFish {
   float x, y, pitch, tx, ty, clock, speed;
   int dir, lock, appDir;
@@ -104,14 +103,15 @@ struct PetFish {
   bool feedPrev;
   float exTheta, exRho;
 };
-PetFish cf[2];                      // 一对小丑鱼
+PetFish cf[2];                      // 一对小丑鱼（守着海葵、吃浮水薄片）
 uint32_t cExciteStart = 0;
-PetFish rf[REEF_FISH_N];            // 珊瑚礁：三只蓝绿光鳃鱼
+PetFish rf[REEF_FISH_N];            // 三只蓝绿光鳃鱼（绕礁结群环游，不受食物影响）
 uint32_t rExciteStart = 0;
 float anClock = 0, coClock = 0;     // 海葵 / 软珊瑚摇曳相位
 
 // 函数声明
 void saveState();
+void resetReefSchool();
 void spawnFeed();
 void triggerTease();
 
@@ -177,8 +177,7 @@ void spawnFeed() {
     if (kind == SP_BETTA) { ax0 = 106; ax1 = 159; }
     else if (kind == SP_GOBY) { ax0 = 70; ax1 = 167; }
     else if (kind == SP_JELLY) { ax0 = 64; ax1 = 176; }
-    else if (kind == SP_CLOWN) { ax0 = 92; ax1 = 150; }
-    else if (kind == SP_REEF) { ax0 = 68; ax1 = 172; }
+    else if (kind == SP_REEF) { ax0 = 92; ax1 = 150; }
     p.x0 = random(ax0, ax1);
     p.x = p.x0;
     p.seed = random(0, 628) / 100.0f;
@@ -191,15 +190,10 @@ void spawnFeed() {
       p.y = 30 + i * 10 + random(0, 8);
       p.vy = 5.5f + random(0, 4);
       p.landY = 0;
-    } else if (kind == SP_REEF) {
-      // 珊瑚微粒：从水面下落，落进珊瑚丛即被滤食消失
-      p.y = 12 + i * 5;
-      p.vy = 13.0f + random(0, 7);
-      p.landY = 0;
     } else {
       p.y = 13;
       p.vy = 0;
-      p.landY = 13;
+      p.landY = 13;                 // 浮水薄片：漂在水面
       spawnRipple(p.x, 14, 5, 900);
     }
   }
@@ -227,18 +221,15 @@ void triggerTease() {
     jExciteStart = ms;
     jNextWander = 0;
     jLock = -1;
-  } else if (st.species == SP_CLOWN) {
-    // 小丑鱼：一对鱼躲回海葵两侧触手里悬停急摆尾
-    cExciteStart = ms;
-    for (int i = 0; i < 2; i++) { cf[i].lock = -1; cf[i].nextWander = 0; }
   } else if (st.species == SP_REEF) {
-    // 珊瑚礁：三只光鳃鱼沿椭圆轨道绕珊瑚丛快速环游
+    // 小丑鱼与珊瑚礁：一对小丑鱼躲回海葵两侧触手里悬停急摆尾，光鳃鱼同时加速收拢绕礁快游
+    cExciteStart = ms;
     rExciteStart = ms;
+    for (int i = 0; i < 2; i++) { cf[i].lock = -1; cf[i].nextWander = 0; }
     for (int i = 0; i < REEF_FISH_N; i++) {
       float ex = (rf[i].x - REEF_CX) / REEF_EX_RX, ey = (rf[i].y - REEF_CY) / REEF_EX_RY;
       rf[i].exTheta = atan2f(ey, ex);
-      rf[i].exRho = clampf(sqrtf(ex * ex + ey * ey), 0.35f, 1.25f);
-      rf[i].lock = -1;
+      rf[i].exRho = clampf(sqrtf(ex * ex + ey * ey), 0.55f, 1.25f);
     }
   } else {
     // 虾虎：连跳两下并扬起细沙
@@ -293,12 +284,6 @@ void eatPellet(int idx, uint32_t ms) {
     for (int k = 0; k < 5; k++)
       spawnParticle(px + random(-4, 5), py + random(-4, 5), random(-8, 9) / 10.0f, random(-9, 4) / 10.0f, -0.002f,
                     random(16, 28), 150, 236, 255, false, (uint8_t)1);
-  } else if (p.kind == SP_REEF) {
-    // 珊瑚微粒：细小水泡 + 微光
-    spawnRipple(px, py, 3, 650);
-    for (int k = 0; k < 2; k++)
-      spawnParticle(px + random(-3, 4), py, random(-4, 5) / 10.0f, random(-11, -5) / 10.0f, -0.002f,
-                    random(16, 26), 236, 240, 200, true, (uint8_t)1);
   } else {
     // 水面：涟漪 + 气泡
     spawnRipple(px, 14, 4, 1100);
@@ -333,13 +318,6 @@ void updatePellets(uint32_t ms, float dt) {
       p.x = p.x0 + sinf(t * 1.05f + p.seed) * 5.5f;
       p.y += p.vy * dt;
       if (p.y > 190.0f) p.on = false;
-    } else if (p.kind == SP_REEF) {
-      p.x = p.x0 + sinf(t * 1.7f + p.seed) * 3.2f;
-      p.y += p.vy * dt;
-      if (p.y > 208.0f) {
-        p.on = false;           // 落进珊瑚丛，被滤食
-        spawnRipple(p.x, p.y, 2, 500);
-      }
     } else {
       p.y = 13.0f + 0.7f * sinf(t * 2.4f + p.seed);
     }
@@ -943,18 +921,18 @@ void updateJelly(uint32_t ms, float dt) {
 }
 
 // ============================================================
-// 双小丑鱼行为（一对，守着海葵）
+// 小丑鱼行为（一对，守着海葵，吃浮水薄片）
 // ============================================================
 int pickClownPellet(int i) {
   PetFish& f = cf[i];
-  if (f.lock >= 0 && pellets[f.lock].on && pellets[f.lock].kind == SP_CLOWN) return f.lock;
+  if (f.lock >= 0 && pellets[f.lock].on && pellets[f.lock].kind == SP_REEF) return f.lock;
   int other = cf[1 - i].lock;
-  bool otherValid = (other >= 0 && pellets[other].on && pellets[other].kind == SP_CLOWN);
+  bool otherValid = (other >= 0 && pellets[other].on && pellets[other].kind == SP_REEF);
   int best = -1;
   float bs = 1e9f;
   for (int k = 0; k < MAX_PELLETS; k++) {
     Pellet& p = pellets[k];
-    if (!p.on || p.kind != SP_CLOWN) continue;
+    if (!p.on || p.kind != SP_REEF) continue;
     if (otherValid && k == other) continue;        // 另一条已认领，不抢
     float s = fabsf(p.x - f.x) + 0.35f * fabsf(p.y - f.y);
     int d = (p.x >= f.x) ? 1 : -1;
@@ -1089,139 +1067,55 @@ void updateClown(uint32_t ms, float dt) {
     f.clock += dt * 6.2831853f * (0.42f + 0.34f * min(f.speed / 22.0f, 1.0f) + (excited ? 0.50f : 0.0f));
     if (f.clock > 6283.0f) f.clock -= 6283.0f;
   }
-  // 海葵触手摆动：受惊时加快
+  // 海葵触手摆动：受惊时加快；软珊瑚同受逗弄影响
   anClock += dt * (excited ? 2.6f : 1.45f);
   if (anClock > 6283.0f) anClock -= 6283.0f;
+  coClock += dt * (excited ? 2.4f : 1.15f);
+  if (coClock > 6283.0f) coClock -= 6283.0f;
 }
 
 // ============================================================
-// 珊瑚礁行为（三只蓝绿光鳃鱼 + 摇曳海葵/软珊瑚）
+// 光鳃鱼群（珊瑚礁造景的一部分）：绕珊瑚丛上方结群环游，逗弄时加速收拢绕礁快游
 // ============================================================
-int pickReefPellet(int i) {
-  PetFish& f = rf[i];
-  if (f.lock >= 0 && pellets[f.lock].on && pellets[f.lock].kind == SP_REEF) return f.lock;
-  int best = -1;
-  float bs = 1e9f;
-  for (int k = 0; k < MAX_PELLETS; k++) {
-    Pellet& p = pellets[k];
-    if (!p.on || p.kind != SP_REEF) continue;
-    bool taken = false;
-    for (int j = 0; j < REEF_FISH_N; j++)
-      if (j != i && rf[j].lock == k && pellets[k].on && pellets[k].kind == SP_REEF) { taken = true; break; }
-    if (taken) continue;
-    float s = fabsf(p.x - f.x) + 0.60f * fabsf(p.y - f.y);
-    int d = (p.x >= f.x) ? 1 : -1;
-    if (d != f.dir) s += 16.0f;
-    if (s < bs) { bs = s; best = k; }
+static const float REEF_RHO0[REEF_FISH_N] = { 1.08f, 0.84f, 0.98f };
+
+void resetReefSchool() {
+  for (int i = 0; i < REEF_FISH_N; i++) {
+    float th = -0.9f + i * 2.1f;
+    float rho = REEF_RHO0[i];
+    float x = REEF_CX + REEF_EX_RX * rho * cosf(th);
+    float y = REEF_CY + REEF_EX_RY * rho * sinf(th);
+    rf[i] = {x, y, 0.02f, x, y, i * 1.7f, 0, (sinf(th) > 0) ? 1 : -1, -1, 1, 0, 0, false, th, rho};
   }
-  f.lock = best;
-  if (best >= 0) f.appDir = (pellets[best].x >= f.x) ? 1 : -1;
-  return best;
 }
 
-void reefWanderAhead(int i, uint32_t ms) {
-  PetFish& f = rf[i];
-  f.tx = random((int)REEF_MINX + 8, (int)REEF_MAXX - 8);
-  f.ty = random((int)REEF_MINY + 4, (int)REEF_MAXY - 4);
-  f.nextWander = ms + random(2200, 4800);
-}
-
-void updateReef(uint32_t ms, float dt) {
+void updateChromi(uint32_t ms, float dt) {
   bool excited = (rExciteStart != 0 && (ms - rExciteStart) < TEASE_MS);
-  if (rExciteStart != 0 && !excited) {
-    rExciteStart = 0;
-    for (int i = 0; i < REEF_FISH_N; i++) rf[i].nextWander = 0;
-  }
-  const float sc = CHROMI_SCALE;
-  const float mu = CHROMI_MOUTH_U * sc, mv = CHROMI_MOUTH_V * sc;
+  if (rExciteStart != 0 && !excited) rExciteStart = 0;
+  float speed = excited ? REEF_DART * 0.95f : REEF_CRUISE * (st.hunger < 25 ? 0.75f : 1.0f);
 
   for (int i = 0; i < REEF_FISH_N; i++) {
     PetFish& f = rf[i];
-    int pi = pickReefPellet(i);
-    bool feeding = (pi >= 0);
-    if (f.feedPrev && !feeding) reefWanderAhead(i, ms);
-    f.feedPrev = feeding;
-    float moved = 0, tp = f.pitch, pitchRate = 0.14f;
-
-    if (feeding) {
-      // 截击下沉的珊瑚微粒：锁定接近方向（不在颗粒两侧来回翻转），碰到就一口吞掉
-      Pellet& p = pellets[pi];
-      f.dir = f.appDir;
-      float ca = cosf(f.pitch), sa = sinf(f.pitch);
-      float mouthX = f.x + f.dir * (mu * ca + mv * sa);
-      float mouthY = f.y + (-mu * sa + mv * ca);
-      float ddx = mouthX - p.x, ddy = mouthY - p.y;
-      float dm = sqrtf(ddx * ddx + ddy * ddy);
-      if (dm < 7.0f) {
-        eatPellet(pi, ms);
-        f.gulpStart = ms;
-        f.lock = -1;
-        tp = 0.18f;
-      } else {
-        float tx = p.x - f.dir * mu * 0.9f;
-        float dx = tx - f.x, dy = p.y - f.y;
-        float d = sqrtf(dx * dx + dy * dy);
-        float speed = REEF_DART;
-        if (d < 16.0f) speed *= (0.38f + 0.62f * d / 16.0f);
-        if (d > 0.6f) {
-          float step = speed * dt;
-          if (step > d) step = d;
-          f.x += dx / d * step;
-          f.y += dy / d * step;
-          moved = step;
-          tp = atan2f(-dy, fabsf(dx) + 5.0f);
-        }
-      }
-    } else if (excited) {
-      // 兴奋：三只沿椭圆轨道绕珊瑚丛快速环游（掉头发生在轨道两端）
-      f.gulpStart = 0;
-      f.lock = -1;
-      f.exRho += (1.0f - f.exRho) * min(1.0f, dt * 2.6f);
-      float s0 = sinf(f.exTheta), c0 = cosf(f.exTheta);
-      float tanLen = sqrtf(REEF_EX_RX * REEF_EX_RX * s0 * s0 + REEF_EX_RY * REEF_EX_RY * c0 * c0);
-      float dTh = (REEF_DART * 0.95f) / (tanLen * (f.exRho > 0.55f ? f.exRho : 0.55f)) * dt;
-      float ox = f.x, oy = f.y;
-      f.exTheta += dTh;
-      if (f.exTheta > 6.2831853f) f.exTheta -= 6.2831853f;
-      f.x = REEF_CX + REEF_EX_RX * f.exRho * cosf(f.exTheta);
-      f.y = REEF_CY + REEF_EX_RY * f.exRho * sinf(f.exTheta);
-      float vx = f.x - ox, vy = f.y - oy;
-      moved = sqrtf(vx * vx + vy * vy);
-      if (fabsf(vx) > 0.02f) f.dir = (vx > 0) ? 1 : -1;
-      tp = atan2f(-vy, fabsf(vx) + 1.2f);
-    } else {
-      f.gulpStart = 0;
-      if (f.nextWander == 0 || ms > f.nextWander || (fabsf(f.x - f.tx) < 3.0f && fabsf(f.y - f.ty) < 3.0f))
-        reefWanderAhead(i, ms);
-      float dx = f.tx - f.x, dy = f.ty - f.y;
-      float dT = sqrtf(dx * dx + dy * dy);
-      float speed = REEF_CRUISE * (st.hunger < 25 ? 0.7f : 1.0f);
-      if (dT > 0.8f) {
-        float step = speed * dt;
-        if (step > dT) step = dT;
-        f.x += dx / dT * step;
-        f.y += dy / dT * step;
-        moved = step;
-        if (fabsf(dx) > 6.0f) f.dir = (dx > 0) ? 1 : -1;
-        if (dT > 5.0f) tp = atan2f(-dy, fabsf(dx) + 6.0f);
-      }
-    }
-
+    // 轨道半径：平时各自偏内/偏外错开成松散鱼群，逗弄时收拢到同一条轨道
+    float target = excited ? 1.0f : REEF_RHO0[i];
+    f.exRho += (target - f.exRho) * min(1.0f, dt * (excited ? 2.6f : 0.9f));
+    float s0 = sinf(f.exTheta), c0 = cosf(f.exTheta);
+    float tanLen = sqrtf(REEF_EX_RX * REEF_EX_RX * s0 * s0 + REEF_EX_RY * REEF_EX_RY * c0 * c0);
+    float dTh = speed / (tanLen * (f.exRho > 0.55f ? f.exRho : 0.55f)) * dt;
+    float ox = f.x, oy = f.y;
+    f.exTheta += dTh;
+    if (f.exTheta > 6.2831853f) f.exTheta -= 6.2831853f;
+    f.x = REEF_CX + REEF_EX_RX * f.exRho * cosf(f.exTheta);
+    f.y = REEF_CY + REEF_EX_RY * f.exRho * sinf(f.exTheta);
+    float vx = f.x - ox, vy = f.y - oy;
+    f.speed = sqrtf(vx * vx + vy * vy) / (dt > 0 ? dt : 0.04f);
+    if (fabsf(vx) > 0.02f) f.dir = (vx > 0) ? 1 : -1;
     const float pcl = excited ? 1.05f : 0.62f;
-    tp = constrain(tp, -pcl, pcl);
-    f.pitch += (tp - f.pitch) * pitchRate;
-    if (f.x < 24.0f) f.x = 24.0f;
-    if (f.x > 216.0f) f.x = 216.0f;
-    if (f.y < 20.0f) f.y = 20.0f;
-    if (f.y > 170.0f) f.y = 170.0f;
-    f.speed = moved / (dt > 0 ? dt : 0.04f);
+    float tp = constrain(atan2f(-vy, fabsf(vx) + 1.2f), -pcl, pcl);
+    f.pitch += (tp - f.pitch) * 0.14f;
     f.clock += dt * 6.2831853f * (0.46f + 0.42f * min(f.speed / 26.0f, 1.0f) + (excited ? 0.50f : 0.0f));
     if (f.clock > 6283.0f) f.clock -= 6283.0f;
   }
-  anClock += dt * (excited ? 2.8f : 1.30f);
-  coClock += dt * (excited ? 2.4f : 1.15f);
-  if (anClock > 6283.0f) anClock -= 6283.0f;
-  if (coClock > 6283.0f) coClock -= 6283.0f;
 }
 
 // ============================================================
@@ -1235,8 +1129,7 @@ const char* speciesName(uint8_t sp) {
     case SP_BETTA: return "泰国斗鱼";
     case SP_GOBY:  return "黄金虾虎";
     case SP_JELLY: return "夜光水母";
-    case SP_CLOWN: return "双小丑鱼";
-    case SP_REEF:  return "珊瑚礁";
+    case SP_REEF:  return "小丑鱼与珊瑚礁";
   }
   return "赛博鱼缸";
 }
@@ -1261,16 +1154,11 @@ void setSpecies(int id) {
   // 夜光水母
   jx = 120; jy = 100; jpitch = 0; jvx = jvy = 0; jClock = 0; jGlow = 0;
   jWanderX = 120; jWanderY = 100; jLock = -1; jGulpStart = 0; jExciteStart = 0; jFeedPrev = false; jNextWander = 0;
-  // 双小丑鱼
-  cExciteStart = 0;
+  // 小丑鱼与珊瑚礁
+  cExciteStart = 0; rExciteStart = 0; anClock = 0; coClock = 0;
   cf[0] = {104, 132, 0.02f, 104, 120, 0.0f, 0, 1, -1, 1, 0, 0, false, 0, 1.0f};
   cf[1] = {136, 136, 0.02f, 136, 126, 2.1f, 0, -1, -1, 1, 0, 0, false, 0, 1.0f};
-  // 珊瑚礁
-  rExciteStart = 0; anClock = 0; coClock = 0;
-  for (int i = 0; i < REEF_FISH_N; i++) {
-    rf[i] = {84.0f + i * 36.0f, 96.0f + (i & 1) * 18.0f, 0.02f, 84.0f + i * 36.0f, 100.0f, i * 1.7f, 0,
-             (i == 1) ? -1 : 1, -1, 1, 0, 0, false, 0, 1.0f};
-  }
+  resetReefSchool();
   setTheme(themeForSpecies(id));
   st.happy = min(100.0f, st.happy + 2.0f);
   saveState();
@@ -1284,7 +1172,6 @@ void handleAction() {
     if (st.species == SP_BETTA) key = "feed_betta";
     else if (st.species == SP_GOBY) key = "feed_goby";
     else if (st.species == SP_JELLY) key = "feed_jelly";
-    else if (st.species == SP_CLOWN) key = "feed_clown";
     else if (st.species == SP_REEF) key = "feed_reef";
     server.send(200, "text/plain", actionToast(key));
     return;
@@ -1295,7 +1182,6 @@ void handleAction() {
     if (st.species == SP_BETTA) key = "tease_betta";
     else if (st.species == SP_GOBY) key = "tease_goby";
     else if (st.species == SP_JELLY) key = "tease_jelly";
-    else if (st.species == SP_CLOWN) key = "tease_clown";
     else if (st.species == SP_REEF) key = "tease_reef";
     server.send(200, "text/plain", actionToast(key));
     return;
@@ -1359,8 +1245,7 @@ void setup() {
   else if (st.species == SP_BETTA) buildBettaSprites();
   else if (st.species == SP_GOBY) buildGobySprites();
   else if (st.species == SP_JELLY) buildJellySprites();
-  else if (st.species == SP_CLOWN) { buildClownSprites(); buildAnemoneSprites(); }
-  else { buildChromiSprites(); buildAnemoneSprites(); buildCoralSprites(); }
+  else { buildClownSprites(); buildChromiSprites(); buildAnemoneSprites(); buildCoralSprites(); }
   memset(pellets, 0, sizeof(pellets));
   memset(ripples, 0, sizeof(ripples));
   memset(particles, 0, sizeof(particles));
@@ -1371,9 +1256,7 @@ void setup() {
   jWanderX = 120; jWanderY = 100;
   cf[0] = {104, 132, 0.02f, 104, 120, 0.0f, 0, 1, -1, 1, 0, 0, false, 0, 1.0f};
   cf[1] = {136, 136, 0.02f, 136, 126, 2.1f, 0, -1, -1, 1, 0, 0, false, 0, 1.0f};
-  for (int i = 0; i < REEF_FISH_N; i++)
-    rf[i] = {84.0f + i * 36.0f, 96.0f + (i & 1) * 18.0f, 0.02f, 84.0f + i * 36.0f, 100.0f, i * 1.7f, 0,
-             (i == 1) ? -1 : 1, -1, 1, 0, 0, false, 0, 1.0f};
+  resetReefSchool();
 
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID);
@@ -1423,7 +1306,7 @@ void loop() {
   // ---------- 更新 ----------
 #ifdef AQUA_TEST_CYCLE
   // 出厂自测（编译时加 -DAQUA_TEST_CYCLE 才启用）：预热完成后每 13 秒轮换一次鱼种，
-  // 依次自动 投喂(5s) → 逗它一下(9s)，用于串口核对六种场景的精灵构建与帧耗时
+  // 依次自动 投喂(5s) → 逗它一下(9s)，用于串口核对五种场景的精灵构建与帧耗时
   {
     static uint32_t cycT = 0;
     static int cycPh = 0;
@@ -1456,8 +1339,7 @@ void loop() {
   else if (st.species == SP_BETTA) updateBetta(ms, dt);
   else if (st.species == SP_GOBY) updateGoby(ms, dt);
   else if (st.species == SP_JELLY) updateJelly(ms, dt);
-  else if (st.species == SP_CLOWN) updateClown(ms, dt);
-  else updateReef(ms, dt);
+  else { updateClown(ms, dt); updateChromi(ms, dt); }
 
   // ---------- 渲染 ----------
   uint32_t tA = millis();
@@ -1471,24 +1353,20 @@ void loop() {
   uint32_t tS2 = millis();
 
   float t = ms / 1000.0f;
-  // 场景装饰（摇曳海葵 / 软珊瑚）：先于鱼绘制，贴近底部
-  if (st.species == SP_CLOWN) {
-    if (anemoneSpr.built != SPR_ANEMONE) buildAnemoneSprites();
-    drawSwaySprite(anemoneSpr, CLOWN_ANEMONE_X, CLOWN_ANEMONE_Y, anClock, ANEMONE_SPR_N);
-  } else if (st.species == SP_REEF) {
+  // 场景装饰（珊瑚礁主题：软珊瑚 + 海葵）：先于鱼绘制，贴近底部
+  if (st.species == SP_REEF) {
     if (coralSpr.built != SPR_CORAL) buildCoralSprites();
     if (anemoneSpr.built != SPR_ANEMONE) buildAnemoneSprites();
     drawSwaySprite(coralSpr, REEF_CORAL_X, REEF_CORAL_Y, coClock, CORAL_SPR_N);
-    drawSwaySprite(anemoneSpr, REEF_ANEMONE_X, REEF_ANEMONE_Y, anClock, ANEMONE_SPR_N);
+    drawSwaySprite(anemoneSpr, CLOWN_ANEMONE_X, CLOWN_ANEMONE_Y, anClock, ANEMONE_SPR_N);
   }
 
-  // 沉降类颗粒先画（虾虎沉底虾粮 / 水母浮游生物 / 珊瑚微粒）
+  // 沉降类颗粒先画（虾虎沉底虾粮 / 水母浮游生物）
   for (int i = 0; i < MAX_PELLETS; i++) {
     Pellet& p = pellets[i];
     if (!p.on) continue;
     if (p.kind == SP_GOBY) drawPelletFx(p.x, p.y, 3.0f, p.kind, t, i * 3 + 1);
     else if (p.kind == SP_JELLY) drawPelletFx(p.x, p.y, 2.2f, p.kind, t, i * 5 + 1);
-    else if (p.kind == SP_REEF) drawPelletFx(p.x, p.y, 1.7f, p.kind, t, i * 5 + 1);
   }
 
   if (st.species == SP_KOI) {
@@ -1508,19 +1386,18 @@ void loop() {
     drawGobySprite(gx, gy, gdir, gpitch, gClock, gape, blink);
   } else if (st.species == SP_JELLY) {
     drawJellySprite(jx, jy, jpitch, jClock, jGlow);
-  } else if (st.species == SP_CLOWN) {
+  } else {
+    // 小丑鱼与珊瑚礁：光鳃鱼群在后，一对小丑鱼在前
+    for (int i = 0; i < REEF_FISH_N; i++) {
+      PetFish& f = rf[i];
+      float bob = sinf(ms * 0.0026f + i * 2.1f) * 0.6f;
+      drawChromiSprite(f.x, f.y + bob, f.dir, f.pitch, f.clock, 0.0f);
+    }
     for (int i = 0; i < 2; i++) {
       PetFish& f = cf[i];
       float gape = gulpActive(f.gulpStart, ms) ? gapeFrom(f.gulpStart, ms) : 0.0f;
       float bob = sinf(ms * 0.0021f + i * 1.7f) * 0.8f;     // 悬停时轻微浮沉
       drawClownSprite(f.x, f.y + bob, f.dir, f.pitch, f.clock, gape);
-    }
-  } else {
-    for (int i = 0; i < REEF_FISH_N; i++) {
-      PetFish& f = rf[i];
-      float gape = gulpActive(f.gulpStart, ms) ? gapeFrom(f.gulpStart, ms) : 0.0f;
-      float bob = sinf(ms * 0.0026f + i * 2.1f) * 0.6f;
-      drawChromiSprite(f.x, f.y + bob, f.dir, f.pitch, f.clock, gape);
     }
   }
 
@@ -1528,7 +1405,7 @@ void loop() {
   // 浮水颗粒 + 涟漪（画在鱼前，像漂在水面：蝴蝶鲤浮粮 / 斗鱼颗粒 / 小丑鱼薄片）
   for (int i = 0; i < MAX_PELLETS; i++) {
     Pellet& p = pellets[i];
-    if (!p.on || p.kind == SP_GOBY || p.kind == SP_JELLY || p.kind == SP_REEF) continue;
+    if (!p.on || p.kind == SP_GOBY || p.kind == SP_JELLY) continue;
     float pr = (p.kind == SP_KOI) ? 3.2f : (p.kind == SP_BETTA ? 2.2f : 2.6f);
     drawPelletFx(p.x, p.y, pr, p.kind, t, i * 5 + 2);
   }

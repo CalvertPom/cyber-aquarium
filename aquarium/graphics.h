@@ -221,7 +221,7 @@ inline void drawSurface(uint32_t ms) {
 }
 
 // ============================================================
-// 场景主题：淡水（蝴蝶鲤/斗鱼/虾虎）、深海（夜光水母）、珊瑚礁（双小丑鱼/珊瑚礁）
+// 场景主题：淡水（蝴蝶鲤/斗鱼/虾虎）、深海（夜光水母）、珊瑚礁（小丑鱼与珊瑚礁）
 // 切换鱼种时重建背景、暗场系数与水面相位帧（一次性 ~100ms）
 // ============================================================
 enum ThemeId { TH_FRESH = 0, TH_DEEP = 1, TH_REEF = 2 };
@@ -231,7 +231,7 @@ static uint32_t causticLast = 0;
 
 inline int themeForSpecies(int sp) {
   if (sp == SP_JELLY) return TH_DEEP;
-  if (sp == SP_CLOWN || sp == SP_REEF) return TH_REEF;
+  if (sp == SP_REEF) return TH_REEF;
   return TH_FRESH;
 }
 
@@ -381,7 +381,7 @@ inline void drawRipples(uint32_t ms) {
 
 inline void drawPelletFx(float x, float y, float r, int kind, float t, int seed) {
   // kind 0: 蝴蝶鲤浮水粮(棕橙) 1: 斗鱼颗粒(暗红) 2: 虾虎沉底虾粮(红棕)
-  // kind 3: 水母浮游生物(青白荧光) 4: 小丑鱼薄片(橙黄) 5: 珊瑚微粒(金)
+  // kind 3: 水母浮游生物(青白荧光) 4: 小丑鱼薄片(橙黄)
   if (kind == SP_JELLY) {
     // 浮游生物：一团发光的青白色小光点，带柔光晕
     float tw = 0.72f + 0.28f * sinf(t * 3.1f + seed * 1.7f);
@@ -402,9 +402,8 @@ inline void drawPelletFx(float x, float y, float r, int kind, float t, int seed)
   float hiR = 232, hiG = 176, hiB = 110;
   if (kind == 1) { baseR = 150; baseG = 54; baseB = 40; hiR = 214; hiG = 122; hiB = 92; }
   if (kind == 2) { baseR = 166; baseG = 84; baseB = 48; hiR = 224; hiG = 152; hiB = 106; }
-  if (kind == SP_CLOWN) { baseR = 198; baseG = 112; baseB = 50; hiR = 250; hiG = 202; hiB = 132; }
-  if (kind == SP_REEF)  { baseR = 204; baseG = 150; baseB = 70; hiR = 252; hiG = 228; hiB = 162; }
-  if (kind != SP_REEF) x += sinf(t * 1.3f + seed) * 1.2f;
+  if (kind == SP_REEF)  { baseR = 198; baseG = 112; baseB = 50; hiR = 250; hiG = 202; hiB = 132; }
+  x += sinf(t * 1.3f + seed) * 1.2f;
   markDirty((int)(x - r - 3), (int)(y - r - 4), (int)(x + r + 4), (int)(y + r + 5));
   for (int yy = (int)(y - r - 3); yy <= (int)(y + r + 4); yy++) {
     for (int xx = (int)(x - r - 2); xx <= (int)(x + r + 3); xx++) {
@@ -436,8 +435,7 @@ inline void drawHud(int species, float hunger) {
   if (species == SP_BETTA) { dr = 90; dg = 150; db = 250; }
   if (species == SP_GOBY)  { dr = 255; dg = 210; db = 60; }
   if (species == SP_JELLY) { dr = 120; dg = 235; db = 255; }
-  if (species == SP_CLOWN) { dr = 255; dg = 140; db = 60; }
-  if (species == SP_REEF)  { dr = 255; dg = 120; db = 160; }
+  if (species == SP_REEF)  { dr = 255; dg = 132; db = 108; }
   for (int yy = 8; yy < 13; yy++)
     for (int xx = 8; xx < 13; xx++) {
       float ddx = xx - 10.2f, ddy = yy - 10.2f;

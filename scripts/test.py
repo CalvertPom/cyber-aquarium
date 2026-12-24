@@ -13,6 +13,7 @@ web = (root / "aquarium" / "web.h").read_text(encoding="utf-8")
 readme = (root / "README.md").read_text(encoding="utf-8")
 flashing = (root / "FLASHING.md").read_text(encoding="utf-8")
 guide = (root / "docs" / "从买到玩.html").read_text(encoding="utf-8")
+index = (root / "docs" / "index.html").read_text(encoding="utf-8")
 manifest = json.loads((root / "docs" / "manifest.json").read_text(encoding="utf-8"))
 
 errors = []
@@ -40,14 +41,17 @@ for token in ("buildKoiSprites", "buildBettaSprites", "buildGobySprites", "build
     check(token in spr + cfg, f"Missing sprite token: {token}")
 for token in ("TH_FRESH", "TH_DEEP", "TH_REEF", "themeForSpecies", "setTheme", "buildSurfacePhases"):
     check(token in gfx + cfg + ino, f"Missing theme token: {token}")
-NAMES = ("白蝴蝶鲤", "泰国斗鱼", "黄金虾虎", "夜光水母", "双小丑鱼", "珊瑚礁")
+NAMES = ("白蝴蝶鲤", "泰国斗鱼", "黄金虾虎", "夜光水母", "小丑鱼与珊瑚礁")
 for name in NAMES:
     for label, text in (("aquarium.ino", ino), ("web.h", web), ("README.md", readme), ("从买到玩.html", guide)):
         check(name in text, f"{label} missing species: {name}")
-for key in ("feed_jelly", "feed_clown", "feed_reef", "tease_jelly", "tease_clown", "tease_reef"):
+for key in ("feed_jelly", "feed_reef", "tease_jelly", "tease_reef"):
     check(key in ino and key in web, f"Missing action key: {key}")
-check("SPECIES_COUNT = 6" in cfg, "Species count must be 6")
-check("三张鱼卡" not in readme + flashing + guide, "Stale three-card wording")
+check("SPECIES_COUNT = 5" in cfg, "Species count must be 5")
+for stale in ("SP_CLOWN", "feed_clown", "tease_clown", "双小丑鱼", "珊瑚微粒"):
+    check(stale not in ino + cfg + gfx + spr + web + readme + guide, f"Stale six-option token: {stale}")
+for stale in ("三张鱼卡", "六张鱼卡", "六种鱼", "六种选择", "2.46MB"):
+    check(stale not in readme + flashing + guide + web + index, f"Stale wording: {stale}")
 check('tag_name: v' + manifest["version"] in (root / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8"),
       "Release tag must match manifest version")
 for endpoint in ('"/a"', '"/s"'):

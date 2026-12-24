@@ -51,10 +51,10 @@
 
 #define AP_SSID "CyberAquarium"
 
-// 鱼种 / 生态主题
-enum Species { SP_KOI = 0, SP_BETTA = 1, SP_GOBY = 2, SP_JELLY = 3, SP_CLOWN = 4, SP_REEF = 5, SPECIES_COUNT = 6 };
+// 鱼种 / 生态主题（五种选择：淡水三鱼、夜光水母、小丑鱼与珊瑚礁）
+enum Species { SP_KOI = 0, SP_BETTA = 1, SP_GOBY = 2, SP_JELLY = 3, SP_REEF = 4, SPECIES_COUNT = 5 };
 
-// 食物：浮水/沉底/浮游/薄片/珊瑚微粒
+// 食物：浮水鱼粮/斗鱼颗粒/沉底虾粮/浮游生物/浮水薄片
 #define MAX_PELLETS  6
 #define MAX_RIPPLES  6
 #define MAX_PARTICLES 48
@@ -66,7 +66,7 @@ enum Species { SP_KOI = 0, SP_BETTA = 1, SP_GOBY = 2, SP_JELLY = 3, SP_CLOWN = 4
 
 struct State {
   uint32_t magic;
-  uint8_t  species;      // 0 蝴蝶鲤 1 斗鱼 2 虾虎 3 夜光水母 4 双小丑鱼 5 珊瑚礁
+  uint8_t  species;      // 0 蝴蝶鲤 1 斗鱼 2 虾虎 3 夜光水母 4 小丑鱼与珊瑚礁
   uint8_t  bubbles;      // 气石气泡开关
   uint32_t feedCount;
   float    hunger;       // 0-100，鱼不会饿死，低了游得慢/少动
@@ -112,7 +112,7 @@ struct State {
 #define JELLY_HZ_FEED  0.74f
 #define JELLY_HZ_EX    1.20f
 #define JELLY_MOUTH_V -33.6f     // 伞盖中心本地 v（贴图坐标，未缩放）
-// ---------- 双小丑鱼 + 海葵 ----------
+// ---------- 小丑鱼与珊瑚礁（海葵/软珊瑚造景 + 一对小丑鱼 + 三只光鳃鱼） ----------
 #define CLOWN_ANEMONE_X 120.0f
 #define CLOWN_ANEMONE_Y 177.0f
 #define CLOWN_HOME_X    120.0f
@@ -123,19 +123,13 @@ struct State {
 #define CLOWN_MAXY     168.0f
 #define CLOWN_CRUISE    13.0f
 #define CLOWN_DART      42.0f
-// ---------- 珊瑚礁 ----------
-#define REEF_ANEMONE_X  72.0f
-#define REEF_ANEMONE_Y 184.0f
-#define REEF_CORAL_X   188.0f
+// 软珊瑚与光鳃鱼群：光鳃鱼绕 (REEF_CX, REEF_CY) 的椭圆轨道结群环游
+#define REEF_CORAL_X   192.0f
 #define REEF_CORAL_Y   186.0f
 #define REEF_CX        120.0f
-#define REEF_CY        110.0f
-#define REEF_EX_RX      46.0f
-#define REEF_EX_RY      24.0f
-#define REEF_MINX       44.0f
-#define REEF_MAXX      196.0f
-#define REEF_MINY       56.0f
-#define REEF_MAXY      158.0f
-#define REEF_CRUISE     15.0f
-#define REEF_DART       52.0f
+#define REEF_CY        108.0f
+#define REEF_EX_RX      52.0f
+#define REEF_EX_RY      26.0f
+#define REEF_CRUISE     15.0f   // 平时结群环游速度 px/s
+#define REEF_DART       52.0f   // 逗弄时绕礁快游
 #define REEF_FISH_N      3
