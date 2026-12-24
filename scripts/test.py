@@ -39,6 +39,8 @@ for token in ("buildKoiSprites", "buildBettaSprites", "buildGobySprites", "build
                "buildClownSprites", "buildChromiSprites", "buildAnemoneSprites", "buildCoralSprites",
                "blitSprite", "drawGlow", "drawJellySprite", "drawSwaySprite", "BETTA_SPR_FLARE"):
     check(token in spr + cfg, f"Missing sprite token: {token}")
+check("memcpy(g.buf + CAUS_Y0 * TFT_W, bgBuf + CAUS_Y0 * TFT_W" in gfx,
+      "drawCaustics must restore clean bgBuf band before compositing (else caustics accumulate into a bright band)")
 for token in ("TH_FRESH", "TH_DEEP", "TH_REEF", "themeForSpecies", "setTheme", "buildSurfacePhases"):
     check(token in gfx + cfg + ino, f"Missing theme token: {token}")
 NAMES = ("白蝴蝶鲤", "泰国斗鱼", "黄金虾虎", "夜光水母", "小丑鱼与珊瑚礁")

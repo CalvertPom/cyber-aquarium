@@ -270,6 +270,10 @@ inline void drawCaustics(uint32_t ms) {
   static uint16_t cache[TFT_W * CAUS_H];
   if (!causticHas || ms - causticLast >= 200) {
     causticHas = true; causticLast = ms;
+    // 重要：先把条带整段铺回未经焦散叠加的干净背景，再画本次光斑。
+    // 否则 putPx 会把新光斑叠加在上一轮缓存的光斑上，亮度每 200ms 累加一次，
+    // 十几秒后会在 196..225 行从三处光斑（x≈60/122/184）挤出横贯全屏的亮带。
+    memcpy(g.buf + CAUS_Y0 * TFT_W, bgBuf + CAUS_Y0 * TFT_W, CAUS_H * TFT_W * sizeof(uint16_t));
     float t = ms / 1000.0f;
     for (int k = 0; k < 3; k++) {
       float cx = 60 + k * 62 + sinf(t * 0.33f + k * 2.1f) * 26;
