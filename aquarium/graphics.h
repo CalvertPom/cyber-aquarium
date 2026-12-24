@@ -150,14 +150,15 @@ inline float sandLine(float x) {
 }
 
 // 暗场调校（分光棱镜成像关键）：整屏压暗 + 四周渐黑，让鱼体成为暗场中唯一亮体
-inline void darkenForPrism() {
+// baseK = 画面中心亮度系数，fallK = 向四周衰减的幅度（淡水 / 深海 / 珊瑚礁 三套主题各自标定）
+inline void darkenForPrism(float baseK, float fallK) {
   for (int y = 0; y < TFT_H; y++) {
     float dy = (y - 116.0f) / 126.0f;
     float dy2 = dy * dy;
     for (int x = 0; x < TFT_W; x++) {
       float dx = (x - 120.0f) / 126.0f;
       float d2 = dx * dx + dy2;
-      float k = 0.72f - 0.46f * smoothf(0.15f, 1.10f, d2);
+      float k = baseK - fallK * smoothf(0.15f, 1.10f, d2);
       uint16_t c = BSWAP16(bgBuf[(int32_t)y * TFT_W + x]);
       int r = (int)(((c >> 11) & 31) * k);
       int gg = (int)(((c >> 5) & 63) * k);
@@ -167,9 +168,9 @@ inline void darkenForPrism() {
   }
 }
 
-inline void buildBackground() {
-  memcpy(bgBuf, PHOTO_BG, (size_t)TFT_W * TFT_H * sizeof(uint16_t));
-  darkenForPrism();
+inline void buildBackground(const uint16_t* src, float baseK, float fallK) {
+  memcpy(bgBuf, src, (size_t)TFT_W * TFT_H * sizeof(uint16_t));
+  darkenForPrism(baseK, fallK);
 }
 
 
@@ -183,7 +184,8 @@ inline void buildBackground() {
 static uint16_t* surfFrames = nullptr;
 
 inline void buildSurfacePhases() {
-  surfFrames = (uint16_t*)heap_caps_malloc((size_t)SURF_N * TFT_W * SURF_H * sizeof(uint16_t), MALLOC_CAP_SPIRAM);
+  if (!surfFrames)
+    surfFrames = (uint16_t*)heap_caps_malloc((size_t)SURF_N * TFT_W * SURF_H * sizeof(uint16_t), MALLOC_CAP_SPIRAM);
   if (!surfFrames) return;
   uint16_t* saved = g.buf;
   for (int k = 0; k < SURF_N; k++) {
@@ -218,6 +220,36 @@ inline void drawSurface(uint32_t ms) {
   memcpy(g.buf, surfFrames + (size_t)k * TFT_W * SURF_H, (size_t)TFT_W * SURF_H * sizeof(uint16_t));
 }
 
+// ============================================================
+// 场景主题：淡水（蝴蝶鲤/斗鱼/虾虎）、深海（夜光水母）、珊瑚礁（双小丑鱼/珊瑚礁）
+// 切换鱼种时重建背景、暗场系数与水面相位帧（一次性 ~100ms）
+// ============================================================
+enum ThemeId { TH_FRESH = 0, TH_DEEP = 1, TH_REEF = 2 };
+static int curTheme = -1;
+static bool causticHas = false;      // 焦散缓存是否有效（切主题时作废，避免残留旧底图）
+static uint32_t causticLast = 0;
+
+inline int themeForSpecies(int sp) {
+  if (sp == SP_JELLY) return TH_DEEP;
+  if (sp == SP_CLOWN || sp == SP_REEF) return TH_REEF;
+  return TH_FRESH;
+}
+
+inline void setTheme(int th) {
+  if (th == curTheme) return;
+  curTheme = th;
+  const uint16_t* src = PHOTO_BG;
+  float baseK = 0.72f, fallK = 0.46f;
+  if (th == TH_DEEP)      { src = DEEP_BG; baseK = 0.48f; fallK = 0.30f; }   // 深海：更暗，让荧光成为唯一亮源
+  else if (th == TH_REEF) { src = REEF_BG; baseK = 0.74f; fallK = 0.44f; }
+  buildBackground(src, baseK, fallK);
+  buildSurfacePhases();
+  memcpy(g.buf, bgBuf, (size_t)TFT_W * TFT_H * sizeof(uint16_t));
+  dirtyPrevN = 0;
+  dirtyCurN = 0;
+  causticHas = false;
+}
+
 // 从当前水面相位帧恢复一小块（用于 HUD 区域清理，保留水光）
 inline void restoreSurfaceRect(int x0, int y0, int x1, int y1) {
   if (x0 < 0) x0 = 0;
@@ -236,10 +268,8 @@ inline void restoreSurfaceRect(int x0, int y0, int x1, int y1) {
 #define CAUS_H  30
 inline void drawCaustics(uint32_t ms) {
   static uint16_t cache[TFT_W * CAUS_H];
-  static uint32_t last = 0;
-  static bool has = false;
-  if (!has || ms - last >= 200) {
-    has = true; last = ms;
+  if (!causticHas || ms - causticLast >= 200) {
+    causticHas = true; causticLast = ms;
     float t = ms / 1000.0f;
     for (int k = 0; k < 3; k++) {
       float cx = 60 + k * 62 + sinf(t * 0.33f + k * 2.1f) * 26;
@@ -305,6 +335,25 @@ inline void drawBubbles(uint32_t ms, bool on) {
   }
 }
 
+// 椭圆柔光光晕（加色感的半透明叠加；用于水母生物荧光与浮游生物）
+inline void drawGlow(float cx, float cy, float rx, float ry, float cr, float cg, float cb, float a) {
+  if (a <= 0.004f) return;
+  int x0 = (int)(cx - rx) - 1, x1 = (int)(cx + rx) + 1;
+  int y0 = (int)(cy - ry) - 1, y1 = (int)(cy + ry) + 1;
+  markDirty(x0, y0, x1, y1);
+  for (int y = y0; y <= y1; y++) {
+    float dy = (y - cy) / ry;
+    for (int x = x0; x <= x1; x++) {
+      float dx = (x - cx) / rx;
+      float d2 = dx * dx + dy * dy;
+      if (d2 < 1.0f) {
+        float w = 1.0f - d2;
+        putPx(x, y, cr, cg, cb, a * w * w);
+      }
+    }
+  }
+}
+
 inline void drawRipple(float x, float y, float rad, float a) {
   markDirty((int)(x - rad - 2), (int)(y - rad * 0.30f - 3), (int)(x + rad + 2), (int)(y + rad * 0.30f + 4));
   for (int k = 0; k < 56; k++) {
@@ -332,11 +381,30 @@ inline void drawRipples(uint32_t ms) {
 
 inline void drawPelletFx(float x, float y, float r, int kind, float t, int seed) {
   // kind 0: 蝴蝶鲤浮水粮(棕橙) 1: 斗鱼颗粒(暗红) 2: 虾虎沉底虾粮(红棕)
+  // kind 3: 水母浮游生物(青白荧光) 4: 小丑鱼薄片(橙黄) 5: 珊瑚微粒(金)
+  if (kind == SP_JELLY) {
+    // 浮游生物：一团发光的青白色小光点，带柔光晕
+    float tw = 0.72f + 0.28f * sinf(t * 3.1f + seed * 1.7f);
+    drawGlow(x, y, r * 3.4f, r * 3.4f, 110, 226, 250, 0.26f * tw);
+    markDirty((int)(x - r - 2), (int)(y - r - 2), (int)(x + r + 2), (int)(y + r + 2));
+    for (int yy = (int)(y - r - 1); yy <= (int)(y + r + 1); yy++)
+      for (int xx = (int)(x - r - 1); xx <= (int)(x + r + 1); xx++) {
+        float ddx = xx - x, ddy = yy - y;
+        float d = sqrtf(ddx * ddx + ddy * ddy);
+        if (d < r + 0.8f) {
+          float a = clampf((r + 0.8f - d) / 1.2f) * tw;
+          putPx(xx, yy, 150 + 80 * a, 228 + 20 * a, 248, a * 0.95f);
+        }
+      }
+    return;
+  }
   float baseR = 176, baseG = 96, baseB = 46;
   float hiR = 232, hiG = 176, hiB = 110;
   if (kind == 1) { baseR = 150; baseG = 54; baseB = 40; hiR = 214; hiG = 122; hiB = 92; }
   if (kind == 2) { baseR = 166; baseG = 84; baseB = 48; hiR = 224; hiG = 152; hiB = 106; }
-  x += sinf(t * 1.3f + seed) * 1.2f;
+  if (kind == SP_CLOWN) { baseR = 198; baseG = 112; baseB = 50; hiR = 250; hiG = 202; hiB = 132; }
+  if (kind == SP_REEF)  { baseR = 204; baseG = 150; baseB = 70; hiR = 252; hiG = 228; hiB = 162; }
+  if (kind != SP_REEF) x += sinf(t * 1.3f + seed) * 1.2f;
   markDirty((int)(x - r - 3), (int)(y - r - 4), (int)(x + r + 4), (int)(y + r + 5));
   for (int yy = (int)(y - r - 3); yy <= (int)(y + r + 4); yy++) {
     for (int xx = (int)(x - r - 2); xx <= (int)(x + r + 3); xx++) {
@@ -365,8 +433,11 @@ inline void drawHud(int species, float hunger) {
     }
   }
   float dr = 255, dg = 246, db = 236;
-  if (species == 1) { dr = 90; dg = 150; db = 250; }
-  if (species == 2) { dr = 255; dg = 210; db = 60; }
+  if (species == SP_BETTA) { dr = 90; dg = 150; db = 250; }
+  if (species == SP_GOBY)  { dr = 255; dg = 210; db = 60; }
+  if (species == SP_JELLY) { dr = 120; dg = 235; db = 255; }
+  if (species == SP_CLOWN) { dr = 255; dg = 140; db = 60; }
+  if (species == SP_REEF)  { dr = 255; dg = 120; db = 160; }
   for (int yy = 8; yy < 13; yy++)
     for (int xx = 8; xx < 13; xx++) {
       float ddx = xx - 10.2f, ddy = yy - 10.2f;

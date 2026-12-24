@@ -12,6 +12,7 @@ spr = (root / "aquarium" / "sprite.h").read_text(encoding="utf-8")
 web = (root / "aquarium" / "web.h").read_text(encoding="utf-8")
 readme = (root / "README.md").read_text(encoding="utf-8")
 flashing = (root / "FLASHING.md").read_text(encoding="utf-8")
+guide = (root / "docs" / "从买到玩.html").read_text(encoding="utf-8")
 manifest = json.loads((root / "docs" / "manifest.json").read_text(encoding="utf-8"))
 
 errors = []
@@ -33,8 +34,22 @@ for pin in (12, 11, 8, 9, 10):
     check(f"GPIO{pin}" in readme, f"README missing GPIO{pin}")
 for token in ("FrameCanvas", "writePixels", "buildBackground", "drawHud", "drawBubbles", "drawPelletFx"):
     check(token in ino + gfx, f"Missing implementation token: {token}")
-for token in ("buildKoiSprites", "buildBettaSprites", "buildGobySprites", "blitSprite", "BETTA_SPR_FLARE"):
+for token in ("buildKoiSprites", "buildBettaSprites", "buildGobySprites", "buildJellySprites",
+               "buildClownSprites", "buildChromiSprites", "buildAnemoneSprites", "buildCoralSprites",
+               "blitSprite", "drawGlow", "drawJellySprite", "drawSwaySprite", "BETTA_SPR_FLARE"):
     check(token in spr + cfg, f"Missing sprite token: {token}")
+for token in ("TH_FRESH", "TH_DEEP", "TH_REEF", "themeForSpecies", "setTheme", "buildSurfacePhases"):
+    check(token in gfx + cfg + ino, f"Missing theme token: {token}")
+NAMES = ("白蝴蝶鲤", "泰国斗鱼", "黄金虾虎", "夜光水母", "双小丑鱼", "珊瑚礁")
+for name in NAMES:
+    for label, text in (("aquarium.ino", ino), ("web.h", web), ("README.md", readme), ("从买到玩.html", guide)):
+        check(name in text, f"{label} missing species: {name}")
+for key in ("feed_jelly", "feed_clown", "feed_reef", "tease_jelly", "tease_clown", "tease_reef"):
+    check(key in ino and key in web, f"Missing action key: {key}")
+check("SPECIES_COUNT = 6" in cfg, "Species count must be 6")
+check("三张鱼卡" not in readme + flashing + guide, "Stale three-card wording")
+check('tag_name: v' + manifest["version"] in (root / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8"),
+      "Release tag must match manifest version")
 for endpoint in ('"/a"', '"/s"'):
     check(endpoint in ino, f"Missing web endpoint: {endpoint}")
 check('AP_SSID "CyberAquarium"' in cfg, "Wrong AP SSID")

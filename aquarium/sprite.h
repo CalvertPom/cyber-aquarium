@@ -23,7 +23,28 @@ struct SpriteSet {
 static SpriteSet koiSpr;
 static SpriteSet bettaSpr;
 static SpriteSet gobySpr;
-static std::atomic<int> sprBuilding(-1);   // 正在后台构建的鱼种，-1 空闲
+static SpriteSet jellySpr;
+static SpriteSet clownSpr;
+static SpriteSet chromiSpr;
+static SpriteSet anemoneSpr;
+static SpriteSet coralSpr;
+#define SPR_ANEMONE 10
+#define SPR_CORAL   11
+static std::atomic<int> sprBuilding(-1);   // 正在后台构建的精灵 ID，-1 空闲
+
+inline const char* sprName(int bid) {
+  switch (bid) {
+    case SP_KOI: return "koi";
+    case SP_BETTA: return "betta";
+    case SP_GOBY: return "goby";
+    case SP_JELLY: return "jelly";
+    case SP_CLOWN: return "clown";
+    case SP_REEF: return "chromi";
+    case SPR_ANEMONE: return "anemone";
+    case SPR_CORAL: return "coral";
+  }
+  return "?";
+}
 
 inline bool sprAlloc(SpriteSet& s, float u0, float v0, float u1, float v1, float sc, int n, int nAnim) {
   s.u0 = u0; s.v0 = v0; s.u1 = u1; s.v1 = v1; s.sc = sc;
@@ -49,23 +70,44 @@ struct FishTex {
   const uint8_t*  a;
   uint16_t tw, th;      // 贴图分辨率（显示尺寸的 2 倍）
   float dw, dh;         // 显示尺寸（= 本地坐标单位，1 单位 = 1 像素）
-  float pPd;            // 尾柄位置：自尾尖(0)向吻端(1)
-  float amp;            // 尾柄处侧摆幅度（px）
-  float th0;            // 尾梢最大摆角（rad）
+  float pPd;            // 尾柄位置：自尾尖(0)向吻端(1)；mode=1 时为伞盖下缘占全高比例
+  float amp;            // 尾柄处侧摆幅度（px）；mode=1/2 为触手/枝梢摆动幅度（px）
+  float th0;            // 尾梢最大摆角（rad）；mode=1/2 为横向相位差
   float cyc;            // 身体行波周数
+  uint8_t mode;         // 0 鱼体脊柱波  1 水母脉动+触手摆  2 底部锚定摇曳（海葵/软珊瑚）
 };
 
 static const FishTex koiTex = {
   KOI_TEX_RGB, KOI_TEX_A, KOI_TEX_W, KOI_TEX_H, KOI_TEX_W * 0.5f, KOI_TEX_H * 0.5f,
-  0.345f, 2.0f, 0.28f, 0.62f
+  0.345f, 2.0f, 0.28f, 0.62f, 0
 };
 static const FishTex bettaTex = {
   BETTA_TEX_RGB, BETTA_TEX_A, BETTA_TEX_W, BETTA_TEX_H, BETTA_TEX_W * 0.5f, BETTA_TEX_H * 0.5f,
-  0.320f, 1.2f, 0.26f, 0.70f
+  0.320f, 1.2f, 0.26f, 0.70f, 0
 };
 static const FishTex gobyTex = {
   GOBY_TEX_RGB, GOBY_TEX_A, GOBY_TEX_W, GOBY_TEX_H, GOBY_TEX_W * 0.5f, GOBY_TEX_H * 0.5f,
-  0.265f, 1.0f, 0.20f, 0.80f
+  0.265f, 1.0f, 0.20f, 0.80f, 0
+};
+static const FishTex jellyTex = {
+  JELLY_TEX_RGB, JELLY_TEX_A, JELLY_TEX_W, JELLY_TEX_H, JELLY_TEX_W * 0.5f, JELLY_TEX_H * 0.5f,
+  0.400f, 6.0f, 0.05f, 0.0f, 1
+};
+static const FishTex clownTex = {
+  CLOWN_TEX_RGB, CLOWN_TEX_A, CLOWN_TEX_W, CLOWN_TEX_H, CLOWN_TEX_W * 0.5f, CLOWN_TEX_H * 0.5f,
+  0.330f, 1.7f, 0.26f, 0.70f, 0
+};
+static const FishTex anemoneTex = {
+  ANEMONE_TEX_RGB, ANEMONE_TEX_A, ANEMONE_TEX_W, ANEMONE_TEX_H, ANEMONE_TEX_W * 0.5f, ANEMONE_TEX_H * 0.5f,
+  0.0f, 3.6f, 0.05f, 0.0f, 2
+};
+static const FishTex coralTex = {
+  CORAL_TEX_RGB, CORAL_TEX_A, CORAL_TEX_W, CORAL_TEX_H, CORAL_TEX_W * 0.5f, CORAL_TEX_H * 0.5f,
+  0.0f, 3.2f, 0.05f, 0.0f, 2
+};
+static const FishTex chromisTex = {
+  CHROMIS_TEX_RGB, CHROMIS_TEX_A, CHROMIS_TEX_W, CHROMIS_TEX_H, CHROMIS_TEX_W * 0.5f, CHROMIS_TEX_H * 0.5f,
+  0.300f, 1.0f, 0.22f, 0.85f, 0
 };
 
 // 双线性采样贴图（返回非预乘颜色 0..255 与 alpha 0..255）
@@ -110,6 +152,36 @@ inline float bodyD(const FishTex& ft, float u, float phase, float uTail, float W
 // 单点变形：输出局部坐标 (u,v) → 采样贴图
 inline void warpSample(const FishTex& ft, float phase, float flare, float u, float v,
                        float& r, float& g, float& b, float& a) {
+  if (ft.mode == 1) {
+    // 水母：上半伞盖随 phase 收缩（横向收窄、纵向压扁），下半触手/口腕滞后摆动
+    const float top = -ft.dh * 0.5f, bot = ft.dh * 0.5f;
+    const float vBell = top + ft.pPd * ft.dh;
+    const float vc = 0.5f * (top + vBell);
+    const float c = 0.5f + 0.5f * sinf(phase);
+    float su, sv;
+    if (v < vBell) {
+      su = u / (1.0f + 0.10f * c);
+      sv = vc + (v - vc) / (1.0f + 0.07f * c);
+    } else {
+      float q = (v - vBell) / (bot - vBell);
+      if (q < 0.0f) q = 0.0f;
+      if (q > 1.0f) q = 1.0f;
+      su = u + ft.amp * powf(q, 1.4f) * sinf(phase - 1.2f - 2.6f * q + u * ft.th0);
+      sv = vBell + (v - vBell) / (1.0f + 0.10f * c);
+    }
+    texSample(ft, (su + ft.dw * 0.5f) * 2.0f, (sv + ft.dh * 0.5f) * 2.0f, r, g, b, a);
+    return;
+  }
+  if (ft.mode == 2) {
+    // 底部锚定摇曳（海葵/软珊瑚）：越靠梢部摆幅越大，各列相位错开形成波浪
+    const float top = -ft.dh * 0.5f, bot = ft.dh * 0.5f;
+    float q = (bot - v) / ft.dh;
+    if (q < 0.0f) q = 0.0f;
+    if (q > 1.0f) q = 1.0f;
+    float su = u - ft.amp * powf(q, 1.6f) * sinf(phase + u * ft.th0 + q * 1.3f);
+    texSample(ft, (su + ft.dw * 0.5f) * 2.0f, (v + ft.dh * 0.5f) * 2.0f, r, g, b, a);
+    return;
+  }
   const float uHead = ft.dw * 0.5f, uTail = -ft.dw * 0.5f;
   const float W = uHead - uTail;
   const float uPd = uTail + ft.pPd * W;
@@ -162,7 +234,7 @@ inline bool buildFishSprites(SpriteSet& s, const FishTex& ft, int species, int n
     uint8_t*  dstA = s.alpha + (size_t)k * plane;
     // 自适应超采样：精灵像素覆盖的贴图面积越大采样点越多，缩小后仍无摩尔纹
     // 展鳍帧只做缓慢摆动，用 2x2 采样省一半预热时间
-    const int ns = flareFrame ? 2 : ((s.sc < 0.90f) ? 3 : 2);
+    const int ns = flareFrame ? 2 : ((ft.mode == 0 && s.sc < 0.90f) ? 3 : 2);
     const float invNs = 1.0f / ns;
     const float invArea = invNs * invNs;
     for (int j = 0; j < s.h; j++) {
@@ -194,7 +266,7 @@ inline bool buildFishSprites(SpriteSet& s, const FishTex& ft, int species, int n
   }
   s.built = species;
   sprBuilding.store(-1);
-  Serial.printf("sprites %s %ux%u x%u = %u KB, %lu ms\n", species == SP_KOI ? "koi" : (species == SP_GOBY ? "goby" : "betta"),
+  Serial.printf("sprites %s %ux%u x%u = %u KB, %lu ms\n", sprName(species),
                 s.w, s.h, s.n, (unsigned)(plane * s.n * 3 / 1024), (unsigned long)(millis() - t0));
   return true;
 }
@@ -208,6 +280,21 @@ inline bool buildBettaSprites() {
 }
 inline bool buildGobySprites() {
   return buildFishSprites(gobySpr, gobyTex, SP_GOBY, GOBY_SPR_N, 0, -58.0f, -33.0f, 56.0f, 33.0f, GOBY_SCALE, 10000);
+}
+inline bool buildJellySprites() {
+  return buildFishSprites(jellySpr, jellyTex, SP_JELLY, JELLY_SPR_N, 0, -35.0f, -60.0f, 35.0f, 65.0f, JELLY_SCALE, 20000);
+}
+inline bool buildClownSprites() {
+  return buildFishSprites(clownSpr, clownTex, SP_CLOWN, CLOWN_SPR_N, 0, -52.0f, -28.0f, 52.0f, 28.0f, CLOWN_SCALE, 15000);
+}
+inline bool buildChromiSprites() {
+  return buildFishSprites(chromiSpr, chromisTex, SP_REEF, CHROMI_SPR_N, 0, -37.0f, -18.0f, 37.0f, 20.0f, CHROMI_SCALE, 10000);
+}
+inline bool buildAnemoneSprites() {
+  return buildFishSprites(anemoneSpr, anemoneTex, SPR_ANEMONE, ANEMONE_SPR_N, 0, -48.0f, -48.0f, 49.0f, 51.0f, ANEMONE_SCALE, 12000);
+}
+inline bool buildCoralSprites() {
+  return buildFishSprites(coralSpr, coralTex, SPR_CORAL, CORAL_SPR_N, 0, -44.0f, -35.0f, 42.0f, 43.0f, CORAL_SCALE, 12000);
 }
 
 // 把第 k 帧精灵按 (cx,cy,dir,pitch) 合成到帧缓冲
@@ -323,12 +410,82 @@ inline void drawGobySprite(float cx, float cy, int dir, float pitch, float clock
   }
 }
 
-// 后台（core0）预热另一种鱼的精灵，避免上电阻塞等待
+// 通用张嘴口腔（位置与半径由调用方按鱼种 SCALE 换算）
+inline void drawGapeAt(float cx, float cy, int dir, float pitch, float u, float v, float r1, float r2,
+                       float cr, float cg, float cb, float ir, float ig, float ib, float gape) {
+  float ca = cosf(pitch), sa = sinf(pitch);
+  float mx = cx + dir * (u * ca + v * sa);
+  float my = cy + (-u * sa + v * ca);
+  int x0 = (int)(mx - r1 - 1), x1 = (int)(mx + r1 + 1);
+  int y0 = (int)(my - r2 - 1), y1 = (int)(my + r2 + 1);
+  for (int py = y0; py <= y1; py++)
+    for (int px = x0; px <= x1; px++) {
+      float a1 = ellA((float)px, (float)py, mx, my, r1, r2, 1.0f);
+      if (a1 > 0.004f) putPx(px, py, cr, cg, cb, a1 * 0.95f);
+      float a2 = ellA((float)px, (float)py, mx + dir * 0.4f, my + 0.3f, r1 * 0.78f, r2 * 0.80f, 1.0f);
+      if (a2 > 0.004f) putPx(px, py, ir, ig, ib, a2 * 0.92f);
+    }
+}
+
+// 夜光水母：伞盖后方两层柔光光晕（随脉动呼吸、受惊/进食时增强）+ 精灵
+inline void drawJellySprite(float cx, float cy, float pitch, float clock, float glow) {
+  if (jellySpr.built != SP_JELLY && !buildJellySprites()) return;
+  float c = 0.5f + 0.5f * sinf(clock);
+  float a = 0.085f + 0.06f * c + 0.20f * glow;
+  float bellY = cy + (JELLY_MOUTH_V * JELLY_SCALE) * cosf(pitch);
+  drawGlow(cx, bellY, 40.0f + 5.0f * c + 10.0f * glow, 34.0f + 4.0f * c + 8.0f * glow, 96, 206, 255, a);
+  drawGlow(cx, bellY - 4.0f, 26.0f, 22.0f, 170, 196, 255, a * 0.55f);
+  if (jellySpr.built != SP_JELLY) return;   // 光晕已画，精灵还在构建则只显示荧光
+  int k = (int)(clock * JELLY_SPR_N / 6.2831853f) % JELLY_SPR_N;
+  if (k < 0) k += JELLY_SPR_N;
+  blitSprite(jellySpr, k, cx, cy, 1, pitch);
+}
+
+inline void drawClownSprite(float cx, float cy, int dir, float pitch, float clock, float gape) {
+  if (clownSpr.built != SP_CLOWN && !buildClownSprites()) return;
+  int k = (int)(clock * CLOWN_SPR_N / 6.2831853f) % CLOWN_SPR_N;
+  if (k < 0) k += CLOWN_SPR_N;
+  blitSprite(clownSpr, k, cx, cy, dir, pitch);
+  if (gape > 0.05f) {
+    const float sc = clownSpr.sc;
+    drawGapeAt(cx, cy, dir, pitch, (CLOWN_MOUTH_U + 0.9f * gape) * sc, CLOWN_MOUTH_V * sc,
+               (2.3f * gape + 0.7f) * sc, (2.5f * gape + 0.6f) * sc,
+               246, 182, 152, 148, 58, 40, gape);
+  }
+}
+
+inline void drawChromiSprite(float cx, float cy, int dir, float pitch, float clock, float gape) {
+  if (chromiSpr.built != SP_REEF && !buildChromiSprites()) return;
+  int k = (int)(clock * CHROMI_SPR_N / 6.2831853f) % CHROMI_SPR_N;
+  if (k < 0) k += CHROMI_SPR_N;
+  blitSprite(chromiSpr, k, cx, cy, dir, pitch);
+  if (gape > 0.05f) {
+    const float sc = chromiSpr.sc;
+    drawGapeAt(cx, cy, dir, pitch, (CHROMI_MOUTH_U + 0.9f * gape) * sc, CHROMI_MOUTH_V * sc,
+               (1.7f * gape + 0.5f) * sc, (1.9f * gape + 0.4f) * sc,
+               238, 222, 176, 96, 72, 44, gape);
+  }
+}
+
+// 摇曳装饰（海葵/软珊瑚）：固定位置、按相位循环帧
+inline void drawSwaySprite(const SpriteSet& s, float cx, float cy, float clock, int nf) {
+  if (!s.rgb || !s.alpha) return;
+  int k = (int)(clock * nf / 6.2831853f) % nf;
+  if (k < 0) k += nf;
+  blitSprite(s, k, cx, cy, 1, 0.0f);
+}
+
+// 后台（core0）预热全部鱼种与装饰精灵，避免切换时阻塞等待
 inline void startSpriteWarmup() {
   xTaskCreatePinnedToCore([](void*) {
     if (koiSpr.built != SP_KOI) buildKoiSprites();
     if (bettaSpr.built != SP_BETTA) buildBettaSprites();
     if (gobySpr.built != SP_GOBY) buildGobySprites();
+    if (jellySpr.built != SP_JELLY) buildJellySprites();
+    if (clownSpr.built != SP_CLOWN) buildClownSprites();
+    if (chromiSpr.built != SP_REEF) buildChromiSprites();
+    if (anemoneSpr.built != SPR_ANEMONE) buildAnemoneSprites();
+    if (coralSpr.built != SPR_CORAL) buildCoralSprites();
     vTaskDelete(NULL);
   }, "sprwarm", 8192, nullptr, 1, nullptr, 0);
 }
