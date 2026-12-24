@@ -7,3 +7,5 @@ __pycache__/
 .venv/
 *.elf
 *.map
+release/
+cyber-aquarium-firmware.zip
