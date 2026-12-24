@@ -405,13 +405,13 @@ inline void drawPelletFx(float x, float y, float r, int kind, float t, int seed)
     return;
   }
   if (kind == SP_NUDI) {
-    // 海绵碎屑：沉到礁石/沙面的暗红橙色薄片，海蛞蝓爬过去刮食
+    // 绿藻片：沉到礁石/沙面的绿色薄片，叶羊海蛞蝓爬过去刮食
     markDirty((int)(x - r - 3), (int)(y - r - 3), (int)(x + r + 4), (int)(y + r + 4));
     for (int yy = (int)(y - r - 1); yy <= (int)(y + r + 2); yy++)
       for (int xx = (int)(x - r - 2); xx <= (int)(x + r + 2); xx++) {
         float ddx = (xx - x) / (r + 0.6f), ddy = (yy - y) / (r * 0.62f + 0.4f);
         float d2 = ddx * ddx + ddy * ddy;
-        if (d2 < 1.0f) putPx(xx, yy, 206, 108, 74, (1.0f - d2) * 0.85f + 0.12f);
+        if (d2 < 1.0f) putPx(xx, yy, 120, 196, 108, (1.0f - d2) * 0.85f + 0.12f);
       }
     return;
   }
@@ -456,7 +456,7 @@ inline void drawHud(int species, float hunger) {
   if (species == SP_GOBY)  { dr = 255; dg = 210; db = 60; }
   if (species == SP_JELLY) { dr = 120; dg = 235; db = 255; }
   if (species == SP_REEF)  { dr = 255; dg = 132; db = 108; }
-  if (species == SP_NUDI)  { dr = 255; dg = 118; db = 148; }
+  if (species == SP_NUDI)  { dr = 150; dg = 226; db = 120; }
   for (int yy = 8; yy < 13; yy++)
     for (int xx = 8; xx < 13; xx++) {
       float ddx = xx - 10.2f, ddy = yy - 10.2f;

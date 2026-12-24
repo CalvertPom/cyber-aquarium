@@ -55,10 +55,10 @@
 
 #define AP_SSID "CyberAquarium"
 
-// 鱼种 / 生态主题（六种选择：淡水三鱼、夜光水母、小丑鱼与珊瑚礁、舞娘海蛞蝓）
+// 鱼种 / 生态主题（六种选择：淡水三鱼、夜光水母、小丑鱼与珊瑚礁、叶羊海蛞蝓）
 enum Species { SP_KOI = 0, SP_BETTA = 1, SP_GOBY = 2, SP_JELLY = 3, SP_REEF = 4, SP_NUDI = 5, SPECIES_COUNT = 6 };
 
-// 食物：浮水鱼粮/斗鱼颗粒/沉底虾粮/浮游生物/浮水薄片/海绵碎屑
+// 食物：浮水鱼粮/斗鱼颗粒/沉底虾粮/浮游生物/浮水薄片/绿藻片
 #define MAX_PELLETS  6
 #define MAX_RIPPLES  6
 #define MAX_PARTICLES 48
@@ -70,7 +70,7 @@ enum Species { SP_KOI = 0, SP_BETTA = 1, SP_GOBY = 2, SP_JELLY = 3, SP_REEF = 4,
 
 struct State {
   uint32_t magic;
-  uint8_t  species;      // 0 蝴蝶鲤 1 斗鱼 2 虾虎 3 夜光水母 4 小丑鱼与珊瑚礁 5 舞娘海蛞蝓
+  uint8_t  species;      // 0 蝴蝶鲤 1 斗鱼 2 虾虎 3 夜光水母 4 小丑鱼与珊瑚礁 5 叶羊海蛞蝓
   uint8_t  bubbles;      // 气石气泡开关
   uint32_t feedCount;
   float    hunger;       // 0-100，鱼不会饿死，低了游得慢/少动
@@ -139,14 +139,14 @@ struct State {
 #define REEF_DART       88.0f   // 逗弄时绕礁快游
 #define REEF_FISH_N      3
 
-// ---------- 舞娘海蛞蝓（西班牙舞娘 Hexabranchus sanguineus，珊瑚礁底栖裸鳃类） ----------
-// 平时贴着礁石/沙面缓慢爬行，受惊或逗弄时展开外套膜像裙摆一样波浪式游遍全缸
+// ---------- 叶羊海蛞蝓（Costasiella kuroshimae，珊瑚礁浅水藻丛底栖裸鳃类） ----------
+// 平时贴着礁石/沙面缓慢爬行，受惊或逗弄时离底快速游遍全缸，背着绿叶般的露鳃
 #define NUDI_MINX      28.0f
 #define NUDI_MAXX     212.0f
 #define NUDI_MINY      44.0f
 #define NUDI_MAXY     198.0f
 #define NUDI_CRAWL_Y   182.0f       // 爬行时的贴底基线
 #define NUDI_CRUISE    13.0f        // 爬行速度 px/s
-#define NUDI_SWIM      46.0f        // 展裙游泳速度 px/s
-#define NUDI_DART      72.0f        // 逗弄时的舞动速度
+#define NUDI_SWIM      32.0f        // 受惊离底游动速度 px/s
+#define NUDI_DART      44.0f        // 逗弄时的快速游动速度
 #define NUDI_GLOW      0.55f

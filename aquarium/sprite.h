@@ -111,7 +111,7 @@ static const FishTex coralTex = {
 };
 static const FishTex nudiTex = {
   NUDI_TEX_RGB, NUDI_TEX_A, NUDI_TEX_W, NUDI_TEX_H, NUDI_TEX_W * 0.5f, NUDI_TEX_H * 0.5f,
-  0.320f, 9.0f, 0.16f, 1.25f, 0     // 大幅裙摆波：受惊游泳时整片外套膜起伏
+  0.300f, 4.2f, 0.14f, 0.9f, 0      // 柔和波：爬行与受惊游动时背部露鳃轻摆
 };
 static const FishTex chromisTex = {
   CHROMIS_TEX_RGB, CHROMIS_TEX_A, CHROMIS_TEX_W, CHROMIS_TEX_H, CHROMIS_TEX_W * 0.5f, CHROMIS_TEX_H * 0.5f,
@@ -478,11 +478,11 @@ inline void drawChromiSprite(float cx, float cy, int dir, float pitch, float clo
   }
 }
 
-// 舞娘海蛞蝓：受惊展裙游泳时加一圈暖红柔光 + 精灵（mode=0 脊柱波做裙摆起伏）
+// 叶羊海蛞蝓：受惊游动时透出柔和青绿柔光 + 精灵（mode=0 脊柱波做露鳃轻摆）
 inline void drawNudiSprite(float cx, float cy, int dir, float pitch, float clock, float glow, float gape) {
   if (nudiSpr.built != SP_NUDI && !buildNudiSprites()) return;
   if (glow > 0.02f)
-    drawGlow(cx, cy, 66.0f + 8.0f * glow, 34.0f + 6.0f * glow, 255, 132, 96, 0.14f * glow);
+    drawGlow(cx, cy, 60.0f + 8.0f * glow, 32.0f + 6.0f * glow, 150, 226, 170, 0.14f * glow);
   int k = (int)(clock * NUDI_SPR_N / 6.2831853f) % NUDI_SPR_N;
   if (k < 0) k += NUDI_SPR_N;
   blitSprite(nudiSpr, k, cx, cy, dir, pitch);

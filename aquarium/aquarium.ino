@@ -16,8 +16,9 @@
                三只蓝绿光鳃鱼绕珊瑚丛上方结群环游；吃浮水薄片，两条小丑鱼轮流游到水面吞下；
                «逗它一下» 小丑鱼一起躲回海葵两侧触手里，光鳃鱼同时加速收拢绕礁环游。
 
-    6) 舞娘海蛞蝓：珊瑚礁里的大型裸鳃类（西班牙舞娘），平时贴礁缓缓爬行、偶尔展裙游遍全缸；
-                海绵碎屑沉底后爬过去刮食，«逗它一下» 会展开外套膜像红裙一样波浪式舞遍整缸。
+    6) 叶羊海蛞蝓：珊瑚礁浅水藻丛里的小型裸鳃类（叶羊/小绵羊海蛞蝓），背部长满小绿叶状的露鳃、
+                头顶两根紫蓝羊角嗅角；平时贴着礁石与沙面缓缓爬行、偶尔离底游到全缸；
+                绿藻片沉底后爬过去刮食，«逗它一下» 会受惊离底，背着绿叶般的露鳃快速游遍整缸并透出青绿柔光。
 
   互动：手机网页（选鱼种 / 投喂 / 逗它一下 / 气泡开关）；BOOT 短按投喂，长按切换鱼种。
   投喂与逗弄瞬间有涟漪、水花粒子与 HUD 互动提示标记；兴奋动作幅度较 V1.3 明显加大。
@@ -113,7 +114,7 @@ PetFish rf[REEF_FISH_N];            // 三只蓝绿光鳃鱼（绕礁结群环�
 uint32_t rExciteStart = 0;
 float anClock = 0, coClock = 0;     // 海葵 / 软珊瑚摇曳相位
 
-// 舞娘海蛞蝓：贴底爬行 / 展裙游泳 / 兴奋舞动
+// 叶羊海蛞蝓：贴底爬行 / 受惊离底游动 / 兴奋快速游动
 float nx = 120, ny = NUDI_CRAWL_Y, npitch = 0.0f, ntx = 140, nty = NUDI_CRAWL_Y;
 int   ndir = 1, nLock = -1, nAppDir = 1;
 float nClock = 0, nSpeed = 0, nGlow = 0, nSwim = 0, nExTheta = 0, nExRho = 1.0f;
@@ -276,7 +277,7 @@ void triggerTease() {
       rf[i].exRho = clampf(sqrtf(ex * ex + ey * ey), 0.55f, 1.25f);
     }
   } else if (st.species == SP_NUDI) {
-    // 海蛞蝓：受惊展开外套膜，像裙摆一样波浪式游遍全缸
+    // 叶羊海蛞蝓：受惊离底，背着绿叶般的露鳃快速游遍全缸
     nExciteStart = ms;
     nLock = -1;
     float ex = (nx - 120.0f) / 84.0f, ey = (ny - 120.0f) / 62.0f;
@@ -1177,8 +1178,8 @@ void updateChromi(uint32_t ms, float dt) {
 }
 
 // ============================================================
-// 舞娘海蛞蝓：平时贴沙面缓慢爬行、偶尔展裙游到全缸；
-// 撒海绵碎屑沉底后爬过去刮食，逗它一下会展开外套膜波浪式舞遍整缸
+// 叶羊海蛞蝓：平时贴沙面缓慢爬行、偶尔离底游到全缸；
+// 撒绿藻片沉底后爬过去刮食，逗它一下会受惊离底快速游遍整缸
 // ============================================================
 int pickNudiPellet() {
   if (nLock >= 0 && pellets[nLock].on && pellets[nLock].landed && pellets[nLock].kind == SP_NUDI) return nLock;
@@ -1245,7 +1246,7 @@ void updateNudi(uint32_t ms, float dt) {
       swimT = 0.55f; glowT = 0.18f;
     }
   } else if (excited) {
-    // 展裙游泳：沿大椭圆轨道波浪式舞动（位置直接由轨道给出，方向取切向）
+    // 受惊离底：沿大椭圆轨道快速游动（位置直接由轨道给出，方向取切向）
     nGulpStart = 0; nLock = -1;
     nExRho += (0.92f - nExRho) * min(1.0f, dt * 2.6f);
     float s0 = sinf(nExTheta), c0 = cosf(nExTheta);
@@ -1263,7 +1264,7 @@ void updateNudi(uint32_t ms, float dt) {
     swimT = 1.0f; glowT = NUDI_GLOW * 1.5f;
     if (random(0, 26) == 0)
       spawnParticle(nx + random(-30, 31), ny + random(-14, 15), random(-4, 5) / 10.0f,
-                    random(-5, 2) / 10.0f, -0.002f, random(16, 28), 255, 176, 150, false, (uint8_t)1);
+                    random(-5, 2) / 10.0f, -0.002f, random(16, 28), 160, 226, 180, false, (uint8_t)1);
   } else {
     nGulpStart = 0; nExRho = 1.0f;
     if (ms > nNextWander || (fabsf(nx - ntx) < 4.0f && fabsf(ny - nty) < 4.0f)) nudiWanderAhead(ms);
@@ -1309,7 +1310,7 @@ const char* speciesName(uint8_t sp) {
     case SP_GOBY:  return "黄金虾虎";
     case SP_JELLY: return "夜光水母";
     case SP_REEF:  return "小丑鱼与珊瑚礁";
-    case SP_NUDI:  return "舞娘海蛞蝓";
+    case SP_NUDI:  return "叶羊海蛞蝓";
   }
   return "赛博鱼缸";
 }
@@ -1339,7 +1340,7 @@ void setSpecies(int id) {
   cf[0] = {104, 132, 0.02f, 104, 120, 0.0f, 0, 1, -1, 1, 0, 0, false, 0, 1.0f};
   cf[1] = {136, 136, 0.02f, 136, 126, 2.1f, 0, -1, -1, 1, 0, 0, false, 0, 1.0f};
   resetReefSchool();
-  // 舞娘海蛞蝓
+  // 叶羊海蛞蝓
   nx = 120; ny = NUDI_CRAWL_Y; npitch = 0; ndir = 1; ntx = 140; nty = NUDI_CRAWL_Y;
   nClock = 0; nSpeed = 0; nGlow = 0; nSwim = 0; nExTheta = 0; nExRho = 1.0f;
   nNextWander = 0; nGulpStart = 0; nExciteStart = 0; nLock = -1; nAppDir = 1; nFeedPrev = false;
