@@ -48,6 +48,9 @@ for name in NAMES:
 for key in ("feed_jelly", "feed_reef", "tease_jelly", "tease_reef"):
     check(key in ino and key in web, f"Missing action key: {key}")
 check("SPECIES_COUNT = 5" in cfg, "Species count must be 5")
+check("品种小百科" in web and "小知识" in web, "Web page missing species science cards")
+for token in ("KOI_MINX       40.0f", "BETTA_MAXX    206.0f", "JELLY_MAXX    216.0f", "CLOWN_MAXX     214.0f", "REEF_EX_RX      90.0f"):
+    check(token in cfg, f"Roam range not updated: {token}")
 for stale in ("SP_CLOWN", "feed_clown", "tease_clown", "双小丑鱼", "珊瑚微粒"):
     check(stale not in ino + cfg + gfx + spr + web + readme + guide, f"Stale six-option token: {stale}")
 for stale in ("三张鱼卡", "六张鱼卡", "六种鱼", "六种选择", "2.46MB"):

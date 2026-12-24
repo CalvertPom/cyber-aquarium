@@ -34,6 +34,15 @@ static const char PAGE[] PROGMEM = R"rawliteral(
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   .hint{font-size:12.5px;color:#8fb0c5;margin:10px 18px 2px;line-height:1.6}
   .habit{font-size:12px;color:#6f8fa6;margin:0 18px 12px;line-height:1.55}
+  .sci{max-width:366px;margin:0 auto 14px;padding:12px 14px 11px;background:#0b2033;border:1px solid #1c3a52;
+       border-radius:14px;text-align:left}
+  .sci h3{font-size:13.5px;margin:0 0 9px;color:#9fd8ec;font-weight:600;letter-spacing:.2px}
+  .sci h3 i{font-style:italic;font-weight:400;font-size:11.5px;color:#6fa8c4;margin-left:5px}
+  .sci dl{margin:0;display:grid;grid-template-columns:38px 1fr;gap:6px 8px;font-size:12px;line-height:1.58}
+  .sci dt{color:#5d88a1;white-space:nowrap}
+  .sci dd{margin:0;color:#c3d9e7}
+  .sci .fact{margin-top:9px;padding-top:8px;border-top:1px dashed #1d3b52;font-size:12px;line-height:1.62;color:#9dc2d7}
+  .sci .fact b{color:#7fdcf4;font-weight:600}
   .big{display:inline-flex;align-items:center;gap:8px;justify-content:center;background:linear-gradient(180deg,#1e8fb0,#146e8a);
        color:#fff;border:none;border-radius:14px;padding:14px 26px;font-size:16px;font-weight:600;min-width:210px;
        box-shadow:0 6px 16px rgba(20,110,138,.45);margin-bottom:10px}
@@ -82,6 +91,7 @@ static const char PAGE[] PROGMEM = R"rawliteral(
 
   <div class="hint" id="hint">点下方按钮投喂，或「逗它一下」看它的招牌动作</div>
   <div class="habit" id="habit">白蝴蝶鲤：性情温和，喜欢在中上层缓慢巡游，浮粮撒在水面，它会抬头到水面一口口吞下。</div>
+  <div class="sci" id="sci"></div>
 
   <div><button class="big" id="feedBtn" onclick="feed()">投喂 · 浮水鱼粮</button></div>
   <div class="row">
@@ -99,13 +109,46 @@ static const char PAGE[] PROGMEM = R"rawliteral(
   var NAMES = ['白蝴蝶鲤', '泰国斗鱼', '黄金虾虎', '夜光水母', '小丑鱼与珊瑚礁'];
   var FOODS = ['浮水鱼粮', '斗鱼颗粒', '沉底虾粮', '浮游生物', '浮水薄片'];
   var HABITS = [
-    '白蝴蝶鲤：性情温和，喜欢在中上层缓慢巡游，浮粮撒在水面，它会抬头到水面一口口吞下。',
-    '泰国斗鱼：好斗爱展示，浮在水面的颗粒是它的口粮；吃饱或逗它时会张开半月大尾鳍示威，偶尔浮到水面换气。',
+    '白蝴蝶鲤：性情温和，在整缸水景里缓慢巡游；浮粮撒在水面，它会游上去抬头一口口吞下。',
+    '泰国斗鱼：好斗爱展示，整缸巡游、偶尔上浮换气；浮在水面的颗粒是它的口粮，吃饱或逗它时会张开半月大尾鳍示威。',
     '黄金虾虎：底栖小鱼，用胸鳍支在沙上歇息，会低头拱沙；虾粮沉底后它才快速蹦过去一口吞掉。',
-    '夜光水母：深暗海水中悬浮的发光水母，伞盖一收一放喷水推进，触手跟着飘；投喂浮游生物时用伞盖滤食，逗它会加快脉动、荧光大盛。',
-    '小丑鱼与珊瑚礁：海葵与软珊瑚随流摇曳，一对小丑鱼守着海葵结伴巡游，三只蓝绿光鳃鱼绕礁成群；薄片撒在水面，两条小丑鱼轮流游上去吃，逗它会一起躲进海葵、鱼群绕礁快游。'
+    '夜光水母：在整片深暗海水里悬浮漂流的发光水母，伞盖一收一放喷水推进、触手跟着飘；投喂浮游生物时用伞盖滤食，逗它会加快脉动、荧光大盛。',
+    '小丑鱼与珊瑚礁：海葵与软珊瑚随流摇曳，一对小丑鱼结伴全缸巡游，三只蓝绿光鳃鱼成大圈绕礁环游；薄片撒在水面，两条小丑鱼轮流游上去吃，逗它会一起躲进海葵、鱼群绕礁快游。'
   ];
   var TEASES = ['逗它一下 · 摆尾巡游', '逗它一下 · 展鳍示威', '逗它一下 · 连跳两下', '逗它一下 · 荧光脉动', '逗它一下 · 躲进海葵'];
+  // 品种小百科（科普）
+  var SCI = [
+    {t:'白蝴蝶鲤', latin:'Cyprinus carpio · 长鳍品系',
+     cls:'鲤科 鲤属，观赏锦鲤的长鳍变种，因胸鳍、尾鳍修长如蝶翼得名',
+     home:'原产东亚，经长期人工选育，多养在庭园池塘，适温 15–28℃',
+     size:'成体可达 60–90 cm，寿命常达 10–20 年',
+     diet:'杂食：水生昆虫、螺、藻类、植物碎屑和配合饲料',
+     fact:'<b>小知识：</b>鲤鱼嘴边有两对触须，能翻找泥里的食物，所以喂浮粮时会抬头到水面吸食；长鳍是人工选出的观赏性状，游起来像蝴蝶展翅，其实速度不快，靠不急不慢的摆尾巡游。'},
+    {t:'泰国斗鱼', latin:'Betta splendens',
+     cls:'丝足鲈科 搏鱼属，原产东南亚的观赏鱼',
+     home:'泰国、柬埔寨、越南的稻田、浅塘和缓流沟渠，水浅而静',
+     size:'体长 5–7 cm，寿命约 2–3 年',
+     diet:'偏肉食：摇蚊幼虫、水蚤、小型甲壳类',
+     fact:'<b>小知识：</b>雄鱼领域性极强，相遇时会鼓起鳃盖、展开半月形大尾鳍"对峙"；它还有辅助呼吸的<b>迷鳃</b>，能直接到水面吞空气，所以能在溶氧很低的静水里生活——缸里偶尔上浮换气就是在用迷鳃。'},
+    {t:'黄金虾虎', latin:'Cryptocentrus cinctus',
+     cls:'虾虎鱼科 丝虾虎鱼属，珊瑚礁沙底的小型底栖鱼',
+     home:'印度-西太平洋热带海域的沙泥底，常在鼓虾洞口附近活动',
+     size:'体长 5–8 cm',
+     diet:'肉食：小型甲壳类、蠕虫等底栖无脊椎动物',
+     fact:'<b>小知识：</b>它与鼓虾（枪虾）是经典共生搭档：鼓虾负责挖洞，虾虎守在洞口当"哨兵"，遇险就用尾巴拍打通知鼓虾一起钻洞；腹鳍常愈合成小吸盘，能稳稳支在沙面上——所以它平时趴底、受惊会连跳两下。'},
+    {t:'夜光水母', latin:'参考 Aequorea victoria',
+     cls:'水螅纲 软水母类，以能发光的荧光水母为原型',
+     home:'原型多管发光水母分布于太平洋北美西海岸的近岸海域',
+     size:'伞径约 5–10 cm，身体 95% 以上是水',
+     diet:'肉食性浮游动物：桡足类、小鱼苗等',
+     fact:'<b>小知识：</b>伞盖边缘长满触手，伞盖收缩把水向后挤出去，靠喷水反作用推进；体内发光蛋白水母素遇钙离子发蓝光，再由绿色荧光蛋白（GFP）转成绿光——GFP 正是 2008 年诺贝尔化学奖的主角。这里把它放进暗海，用青蓝荧光表现。'},
+    {t:'小丑鱼与珊瑚礁', latin:'Amphiprion ocellaris / Chromis viridis',
+     cls:'雀鲷科：双锯鱼属（小丑鱼）与光鳃鱼属（蓝绿光鳃鱼）',
+     home:'印度-西太平洋浅海珊瑚礁，小丑鱼一生离不开海葵的庇护',
+     size:'小丑鱼 8–11 cm；光鳃鱼 6–8 cm',
+     diet:'小丑鱼杂食（藻类、浮游甲壳类）；光鳃鱼吃浮游生物',
+     fact:'<b>小知识：</b>小丑鱼体表有特殊黏液，不会被海葵刺细胞蜇伤，所以能整天在触手间进出；它们先雄后雌，群体里最大的一条会转成雌鱼。蓝绿光鳃鱼则成群悬在珊瑚枝上方滤食浮游生物，遇险一窝蜂钻进珊瑚缝——喂薄片时只有小丑鱼会上来抢。'}
+  ];
   var cur = 0, bubbles = 1, busy = false;
   function toast(msg){
     var t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = 1;
@@ -119,6 +162,14 @@ static const char PAGE[] PROGMEM = R"rawliteral(
     document.getElementById('feedBtn').textContent = '投喂 · ' + FOODS[cur];
     document.getElementById('teaseBtn').textContent = TEASES[cur];
     document.getElementById('habit').textContent = HABITS[cur];
+    var q = SCI[cur];
+    document.getElementById('sci').innerHTML =
+      '<h3>' + q.t + '<i>' + q.latin + '</i></h3>' +
+      '<dl><dt>分 类</dt><dd>' + q.cls + '</dd>' +
+      '<dt>生 境</dt><dd>' + q.home + '</dd>' +
+      '<dt>体 型</dt><dd>' + q.size + '</dd>' +
+      '<dt>食 性</dt><dd>' + q.diet + '</dd></dl>' +
+      '<div class="fact">' + q.fact + '</div>';
     document.getElementById('bubBtn').textContent = '气泡 · ' + (bubbles ? '开' : '关');
   }
   function setSp(i){

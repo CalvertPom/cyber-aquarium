@@ -75,23 +75,24 @@ struct State {
 
 // ---------- 行为参数 ----------
 #define KOI_HOME_X    120.0f
-#define KOI_MINX       84.0f
-#define KOI_MAXX      156.0f
-#define KOI_MINY       64.0f
-#define KOI_MAXY      150.0f
+// 全图漫游：除虾虎贴底外，其余鱼种都在整幅水景里巡游（边界留出小边距，鱼鳍可探出边缘）
+#define KOI_MINX       40.0f
+#define KOI_MAXX      200.0f
+#define KOI_MINY       26.0f
+#define KOI_MAXY      188.0f
 #define KOI_CRUISE     19.0f
 #define KOI_DART       60.0f
 #define KOI_SURFACE_Y  17.0f
 // 「逗它一下」兴奋绕游的椭圆轨道（屏幕坐标）
 #define KOI_EX_CX     120.0f
-#define KOI_EX_CY     106.0f
-#define KOI_EX_RX      46.0f
-#define KOI_EX_RY      22.0f
+#define KOI_EX_CY     110.0f
+#define KOI_EX_RX      82.0f
+#define KOI_EX_RY      50.0f
 
-#define BETTA_MINX    104.0f
-#define BETTA_MAXX    160.0f
-#define BETTA_MINY     88.0f
-#define BETTA_MAXY    134.0f
+#define BETTA_MINX     34.0f
+#define BETTA_MAXX    206.0f
+#define BETTA_MINY     30.0f
+#define BETTA_MAXY    186.0f
 #define BETTA_CRUISE   11.0f
 #define BETTA_DART     46.0f
 #define BETTA_SURFACE_Y 16.0f
@@ -103,10 +104,10 @@ struct State {
 #define GOBY_SIFT_MS  1500
 
 // ---------- 夜光水母 ----------
-#define JELLY_MINX     44.0f
-#define JELLY_MAXX    196.0f
-#define JELLY_MINY     50.0f
-#define JELLY_MAXY    164.0f
+#define JELLY_MINX     24.0f
+#define JELLY_MAXX    216.0f
+#define JELLY_MINY     34.0f
+#define JELLY_MAXY    182.0f
 #define JELLY_OUT_VY   34.0f
 #define JELLY_HZ       0.46f     // 静止脉动频率
 #define JELLY_HZ_FEED  0.74f
@@ -117,10 +118,10 @@ struct State {
 #define CLOWN_ANEMONE_Y 177.0f
 #define CLOWN_HOME_X    120.0f
 #define CLOWN_HOME_Y    122.0f
-#define CLOWN_MINX      34.0f
-#define CLOWN_MAXX     206.0f
-#define CLOWN_MINY      20.0f
-#define CLOWN_MAXY     168.0f
+#define CLOWN_MINX      26.0f
+#define CLOWN_MAXX     214.0f
+#define CLOWN_MINY      22.0f
+#define CLOWN_MAXY     188.0f
 #define CLOWN_CRUISE    13.0f
 #define CLOWN_DART      42.0f
 // 软珊瑚与光鳃鱼群：光鳃鱼绕 (REEF_CX, REEF_CY) 的椭圆轨道结群环游
@@ -128,8 +129,8 @@ struct State {
 #define REEF_CORAL_Y   186.0f
 #define REEF_CX        120.0f
 #define REEF_CY        108.0f
-#define REEF_EX_RX      52.0f
-#define REEF_EX_RY      26.0f
-#define REEF_CRUISE     15.0f   // 平时结群环游速度 px/s
+#define REEF_EX_RX      90.0f
+#define REEF_EX_RY      58.0f
+#define REEF_CRUISE     20.0f   // 平时结群环游速度 px/s
 #define REEF_DART       52.0f   // 逗弄时绕礁快游
 #define REEF_FISH_N      3

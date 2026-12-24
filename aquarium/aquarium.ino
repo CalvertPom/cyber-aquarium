@@ -367,11 +367,11 @@ int pickKoiPellet() {
 
 // 退出喂食/兴奋后，沿当前朝向挑一个前方漫游点（避免在原地镜像翻转）
 void koiWanderAhead(uint32_t ms) {
-  int tx = (int)(kx + kdir * random(18, 38));
-  int ty = (int)(ky + random(-12, 13));
+  int tx = (int)(kx + kdir * random(26, 72));
+  int ty = random((int)KOI_MINY, (int)KOI_MAXY);
   ktx = constrain(tx, (int)KOI_MINX, (int)KOI_MAXX);
   kty = constrain(ty, (int)KOI_MINY, (int)KOI_MAXY);
-  kNextWander = ms + random(2600, 5600);
+  kNextWander = ms + random(3200, 6800);
 }
 
 void updateKoi(uint32_t ms, float dt) {
@@ -470,7 +470,7 @@ void updateKoi(uint32_t ms, float dt) {
     if (ms > kNextWander || (fabsf(kx - ktx) < 4 && fabsf(ky - kty) < 4)) {
       ktx = random((int)KOI_MINX, (int)KOI_MAXX);
       kty = random((int)KOI_MINY, (int)KOI_MAXY);
-      kNextWander = ms + random(2600, 5600);
+      kNextWander = ms + random(3600, 7200);
     }
     float dx = ktx - kx, dy = kty - ky;
     float dT = sqrtf(dx * dx + dy * dy);
@@ -490,9 +490,9 @@ void updateKoi(uint32_t ms, float dt) {
   kpitch += (tp - kpitch) * pitchRate;
 
   // 屏幕安全边界（固定值，不随模式跳变：旧版进食/平时边界不同，吃完最后一颗会瞬移一截）
-  if (kx < 30.0f) kx = 30.0f;
+  if (kx < 28.0f) kx = 28.0f;
   if (kx > 212.0f) kx = 212.0f;
-  if (ky > 165.0f) ky = 165.0f;
+  if (ky > 198.0f) ky = 198.0f;
   if (ky < 13.0f) ky = 13.0f;
 
   kSpeed = moved / (dt > 0 ? dt : 0.04f);
@@ -522,11 +522,11 @@ int pickBettaPellet() {
 }
 
 void bettaWanderAhead(uint32_t ms) {
-  int tx = (int)(bx + bdir * random(12, 26));
-  int ty = (int)(by + random(-12, 13));
-  btx = constrain(tx, 76, 188);
+  int tx = (int)(bx + bdir * random(20, 56));
+  int ty = random((int)BETTA_MINY, (int)BETTA_MAXY);
+  btx = constrain(tx, (int)BETTA_MINX, (int)BETTA_MAXX);
   bty = constrain(ty, (int)BETTA_MINY, (int)BETTA_MAXY);
-  bNextWander = ms + random(2600, 5200);
+  bNextWander = ms + random(3200, 6400);
 }
 
 void updateBetta(uint32_t ms, float dt) {
@@ -622,8 +622,8 @@ void updateBetta(uint32_t ms, float dt) {
       if (step > dy) step = dy;
       by += step;
       moved = step;
-      bx += (130.0f - bx) * min(1.0f, dt * 0.9f);
-      bdir = (bx > 122.0f) ? -1 : 1;
+      bx += (120.0f - bx) * min(1.0f, dt * 0.9f);
+      bdir = (bx > 120.0f) ? -1 : 1;
       tp = 0.36f;
     }
   } else {
@@ -635,7 +635,7 @@ void updateBetta(uint32_t ms, float dt) {
       if (wantFlare) {
         // 展鳍示威：原地悬停，鳍在慢摆（draw 里叠一点游移），不再追漫游点
         btx = bx; bty = by;
-        if (fabsf(bx - 132.0f) > 14.0f) bdir = (bx > 132.0f) ? -1 : 1;
+        if (fabsf(bx - 120.0f) > 14.0f) bdir = (bx > 120.0f) ? -1 : 1;
       } else if (ms > bNextWander || (fabsf(bx - btx) < 3 && fabsf(by - bty) < 3)) {
         btx = random((int)BETTA_MINX, (int)BETTA_MAXX);
         bty = random((int)BETTA_MINY, (int)BETTA_MAXY);
@@ -660,10 +660,10 @@ void updateBetta(uint32_t ms, float dt) {
   bpitch += (tp - bpitch) * pitchRate;
 
   // 屏幕安全边界（固定值，不随模式跳变，避免吃完最后一颗时瞬移）
-  if (bx < 72.0f) bx = 72.0f;
-  if (bx > 192.0f) bx = 192.0f;
+  if (bx < 24.0f) bx = 24.0f;
+  if (bx > 216.0f) bx = 216.0f;
   if (by < 24.0f) by = 24.0f;
-  if (by > 156.0f) by = 156.0f;
+  if (by > 198.0f) by = 198.0f;
 
   bSpeed = moved / (dt > 0 ? dt : 0.04f);
   bClock += dt * 6.2831853f * (0.40f + 0.30f * min(bSpeed / 24.0f, 1.0f) + 0.36f * bFlare);
@@ -832,9 +832,9 @@ int pickJellyPellet() {
 }
 
 void jellyWander(uint32_t ms) {
-  jWanderX = random(64, 176);
-  jWanderY = random(62, 142);
-  jNextWander = ms + random(4200, 8000);
+  jWanderX = random(38, 203);
+  jWanderY = random(44, 171);
+  jNextWander = ms + random(4600, 8600);
 }
 
 void updateJelly(uint32_t ms, float dt) {
@@ -906,10 +906,10 @@ void updateJelly(uint32_t ms, float dt) {
     jvy += (dvy - jvy) * k;
     jx += jvx * dt;
     jy += jvy * dt;
-    if (jx < 26.0f) { jx = 26.0f; jvx = 0; }
-    if (jx > 214.0f) { jx = 214.0f; jvx = 0; }
-    if (jy < 40.0f) { jy = 40.0f; jvy = 0; }
-    if (jy > 176.0f) { jy = 176.0f; jvy = 0; }
+    if (jx < 20.0f) { jx = 20.0f; jvx = 0; }
+    if (jx > 220.0f) { jx = 220.0f; jvx = 0; }
+    if (jy < 28.0f) { jy = 28.0f; jvy = 0; }
+    if (jy > 190.0f) { jy = 190.0f; jvy = 0; }
     if (excited && random(0, 24) == 0)
       spawnParticle(jx + random(-14, 15), jy + random(-12, 8), random(-4, 5) / 10.0f, random(-5, 2) / 10.0f, 0,
                     random(14, 24), 170, 240, 255, false, (uint8_t)1);
@@ -948,16 +948,22 @@ void clownWanderAhead(int i, uint32_t ms) {
   PetFish& f = cf[i];
   float tx, ty;
   if (i == 0) {
-    tx = CLOWN_HOME_X + random(-54, 55);
-    ty = CLOWN_HOME_Y + random(-34, 35);
+    // 领头鱼在全缸范围内挑选巡游点（偶尔仍回海葵上方）
+    if (random(0, 100) < 30) {
+      tx = CLOWN_HOME_X + random(-40, 41);
+      ty = CLOWN_HOME_Y + random(-50, 21);
+    } else {
+      tx = random((int)CLOWN_MINX + 16, (int)CLOWN_MAXX - 15);
+      ty = random((int)CLOWN_MINY + 18, (int)CLOWN_MAXY - 18);
+    }
   } else {
     const PetFish& L = cf[0];      // 跟班：贴在同伴身后偏下一点
     tx = L.x - L.dir * random(22, 38);
     ty = L.y + random(-2, 16);
   }
   f.tx = constrain(tx, CLOWN_MINX + 10.0f, CLOWN_MAXX - 10.0f);
-  f.ty = constrain(ty, CLOWN_MINY + 32.0f, CLOWN_MAXY - 8.0f);
-  f.nextWander = ms + random(2400, 5200);
+  f.ty = constrain(ty, CLOWN_MINY + 14.0f, CLOWN_MAXY - 8.0f);
+  f.nextWander = ms + random(2800, 5600);
 }
 
 void updateClown(uint32_t ms, float dt) {
