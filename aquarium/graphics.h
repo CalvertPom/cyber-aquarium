@@ -231,7 +231,7 @@ static uint32_t causticLast = 0;
 
 inline int themeForSpecies(int sp) {
   if (sp == SP_JELLY) return TH_DEEP;
-  if (sp == SP_REEF) return TH_REEF;
+  if (sp == SP_REEF || sp == SP_NUDI) return TH_REEF;
   return TH_FRESH;
 }
 
@@ -276,15 +276,16 @@ inline void drawCaustics(uint32_t ms) {
     memcpy(g.buf + CAUS_Y0 * TFT_W, bgBuf + CAUS_Y0 * TFT_W, CAUS_H * TFT_W * sizeof(uint16_t));
     float t = ms / 1000.0f;
     for (int k = 0; k < 3; k++) {
-      float cx = 60 + k * 62 + sinf(t * 0.33f + k * 2.1f) * 26;
-      float cy = 208 + k * 7 + sinf(t * 0.5f + k) * 3;
-      float rx = 26 + k * 4, ry = 6.5f;
-      float aK = 0.040f + 0.020f * sinf(t * 1.1f + k * 1.7f);
+      // 光斑在沙面上方小幅横向漂移，不再贴着屏幕底边固定不动、也不连成一条亮带
+      float cx = 66 + k * 58 + sinf(t * (0.72f + 0.13f * k) + k * 2.1f) * 30;
+      float cy = 199 + k * 6 + sinf(t * 0.9f + k * 1.7f) * 2.6f;
+      float rx = 22 + k * 3, ry = 5.2f;
+      float aK = 0.030f + 0.014f * sinf(t * 1.6f + k * 1.7f);
       for (int y = (int)(cy - ry - 2); y <= (int)(cy + ry + 2); y++) {
         for (int x = (int)(cx - rx - 2); x <= (int)(cx + rx + 2); x++) {
           float dx = (x - cx) / rx, dy = (y - cy) / ry;
           float d2 = dx * dx + dy * dy;
-          if (d2 < 1.0f) putPx(x, y, 255, 250, 224, (1.0f - d2) * aK);
+          if (d2 < 1.0f) putPx(x, y, 186, 232, 240, (1.0f - d2) * aK);
         }
       }
     }
@@ -318,7 +319,8 @@ inline void drawBubbles(uint32_t ms, bool on) {
     float per = 3.4f + (i % 3) * 0.5f;
     float p = fmodf(t + i * 0.83f, per) / per;
     float y = 202 - p * 192;
-    float x = 214 + sinf(p * 11.0f + i * 2.1f) * (2.0f + 3.0f * p) - p * 6;
+    // 起点在右下小范围内分散，避免 9 个气泡叠成一条「固定在右下角」的亮柱
+    float x = 190 + (i % 4) * 9 + sinf(p * 11.0f + i * 2.1f) * (2.0f + 3.0f * p) - p * 6;
     float r = 1.2f + (i % 4) * 0.7f;
     markDirty((int)(x - r - 3), (int)(y - r - 3), (int)(x + r + 3), (int)(y + r + 3));
     int x0 = (int)x, y0 = (int)y;
@@ -402,6 +404,17 @@ inline void drawPelletFx(float x, float y, float r, int kind, float t, int seed)
       }
     return;
   }
+  if (kind == SP_NUDI) {
+    // 海绵碎屑：沉到礁石/沙面的暗红橙色薄片，海蛞蝓爬过去刮食
+    markDirty((int)(x - r - 3), (int)(y - r - 3), (int)(x + r + 4), (int)(y + r + 4));
+    for (int yy = (int)(y - r - 1); yy <= (int)(y + r + 2); yy++)
+      for (int xx = (int)(x - r - 2); xx <= (int)(x + r + 2); xx++) {
+        float ddx = (xx - x) / (r + 0.6f), ddy = (yy - y) / (r * 0.62f + 0.4f);
+        float d2 = ddx * ddx + ddy * ddy;
+        if (d2 < 1.0f) putPx(xx, yy, 206, 108, 74, (1.0f - d2) * 0.85f + 0.12f);
+      }
+    return;
+  }
   float baseR = 176, baseG = 96, baseB = 46;
   float hiR = 232, hiG = 176, hiB = 110;
   if (kind == 1) { baseR = 150; baseG = 54; baseB = 40; hiR = 214; hiG = 122; hiB = 92; }
@@ -425,9 +438,12 @@ inline void drawPelletFx(float x, float y, float r, int kind, float t, int seed)
   }
 }
 
+extern uint32_t fxToastUntil;
+extern int fxToastKind;
+
 inline void drawHud(int species, float hunger) {
-  if (surfFrames) restoreSurfaceRect(4, 3, 75, 17);
-  else restoreRect(4, 3, 75, 17);
+  if (surfFrames) restoreSurfaceRect(4, 3, 116, 17);
+  else restoreRect(4, 3, 116, 17);
   // 左上角小胶囊：物种色点 + 饱食条
   for (int yy = 4; yy < 17; yy++) {
     for (int xx = 4; xx < 74; xx++) {
@@ -440,6 +456,7 @@ inline void drawHud(int species, float hunger) {
   if (species == SP_GOBY)  { dr = 255; dg = 210; db = 60; }
   if (species == SP_JELLY) { dr = 120; dg = 235; db = 255; }
   if (species == SP_REEF)  { dr = 255; dg = 132; db = 108; }
+  if (species == SP_NUDI)  { dr = 255; dg = 118; db = 148; }
   for (int yy = 8; yy < 13; yy++)
     for (int xx = 8; xx < 13; xx++) {
       float ddx = xx - 10.2f, ddy = yy - 10.2f;
@@ -450,6 +467,23 @@ inline void drawHud(int species, float hunger) {
   int w = (int)(50.0f * clampf(hunger / 100.0f));
   for (int yy = 9; yy < 12; yy++)
     for (int xx = 16; xx < 16 + w; xx++) putPx(xx, yy, dr, dg, db, 0.92f);
+
+  // 互动提示标记：投喂 / 逗它一下后 1.5 秒在右上角闪烁，让互动立刻可见
+  uint32_t now = millis();
+  if (now < fxToastUntil) {
+    float a = 0.55f + 0.45f * sinf(now * 0.018f);
+    float mr = 255, mg = 224, mb = 120;                 // 投喂：暖黄
+    if (fxToastKind == 2) { mr = 140; mg = 238; mb = 255; }  // 逗弄：青蓝
+    for (int yy = 4; yy < 17; yy++)
+      for (int xx = 80; xx < 114; xx++) {
+        float ddx = (xx - 97.0f) / 17.0f, ddy = (yy - 10.5f) / 6.5f;
+        if (ddx * ddx + ddy * ddy < 1.0f) putPx(xx, yy, 8, 26, 40, 0.62f * a);
+      }
+    for (int yy = 6; yy < 12; yy++)
+      for (int xx = 96; xx < 99; xx++) putPx(xx, yy, mr, mg, mb, 0.95f * a);
+    for (int yy = 13; yy < 15; yy++)
+      for (int xx = 96; xx < 99; xx++) putPx(xx, yy, mr, mg, mb, 0.95f * a);
+  }
 }
 
 // 粒子（沙尘 / 气泡）

@@ -43,19 +43,22 @@ check("memcpy(g.buf + CAUS_Y0 * TFT_W, bgBuf + CAUS_Y0 * TFT_W" in gfx,
       "drawCaustics must restore clean bgBuf band before compositing (else caustics accumulate into a bright band)")
 for token in ("TH_FRESH", "TH_DEEP", "TH_REEF", "themeForSpecies", "setTheme", "buildSurfacePhases"):
     check(token in gfx + cfg + ino, f"Missing theme token: {token}")
-NAMES = ("白蝴蝶鲤", "泰国斗鱼", "黄金虾虎", "夜光水母", "小丑鱼与珊瑚礁")
+NAMES = ("白蝴蝶鲤", "泰国斗鱼", "黄金虾虎", "夜光水母", "小丑鱼与珊瑚礁", "舞娘海蛞蝓")
 for name in NAMES:
     for label, text in (("aquarium.ino", ino), ("web.h", web), ("README.md", readme), ("从买到玩.html", guide)):
         check(name in text, f"{label} missing species: {name}")
-for key in ("feed_jelly", "feed_reef", "tease_jelly", "tease_reef"):
+for key in ("feed_jelly", "feed_reef", "feed_nudi", "tease_jelly", "tease_reef", "tease_nudi"):
     check(key in ino and key in web, f"Missing action key: {key}")
-check("SPECIES_COUNT = 5" in cfg, "Species count must be 5")
+check("SPECIES_COUNT = 6" in cfg, "Species count must be 6")
 check("品种小百科" in web and "小知识" in web, "Web page missing species science cards")
+check("Hexabranchus sanguineus" in web and "西班牙舞娘" in web, "Web page missing nudibranch science card")
+check("interactionBurst" in ino and "fxToastUntil" in gfx, "Missing interaction feedback layer")
+check("NUDI_CRAWL_Y" in cfg and "buildNudiSprites" in spr and "drawNudiSprite" in spr, "Missing nudibranch species implementation")
 for token in ("KOI_MINX       40.0f", "BETTA_MAXX    206.0f", "JELLY_MAXX    216.0f", "CLOWN_MAXX     214.0f", "REEF_EX_RX      90.0f"):
     check(token in cfg, f"Roam range not updated: {token}")
 for stale in ("SP_CLOWN", "feed_clown", "tease_clown", "双小丑鱼", "珊瑚微粒"):
     check(stale not in ino + cfg + gfx + spr + web + readme + guide, f"Stale six-option token: {stale}")
-for stale in ("三张鱼卡", "六张鱼卡", "六种鱼", "六种选择", "2.46MB"):
+for stale in ("三张鱼卡", "五种选择", "五张鱼卡", "五种选择各带", "末行两张居中", "2.46MB", "2.38MB"):
     check(stale not in readme + flashing + guide + web + index, f"Stale wording: {stale}")
 check('tag_name: v' + manifest["version"] in (root / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8"),
       "Release tag must match manifest version")

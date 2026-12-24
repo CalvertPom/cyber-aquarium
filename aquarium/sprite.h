@@ -28,6 +28,7 @@ static SpriteSet clownSpr;
 static SpriteSet chromiSpr;
 static SpriteSet anemoneSpr;
 static SpriteSet coralSpr;
+static SpriteSet nudiSpr;
 #define SPR_ANEMONE 10
 #define SPR_CORAL   11
 #define SPR_CLOWN   12
@@ -44,6 +45,7 @@ inline const char* sprName(int bid) {
     case SPR_CHROMI: return "chromi";
     case SPR_ANEMONE: return "anemone";
     case SPR_CORAL: return "coral";
+    case SP_NUDI: return "nudi";
   }
   return "?";
 }
@@ -106,6 +108,10 @@ static const FishTex anemoneTex = {
 static const FishTex coralTex = {
   CORAL_TEX_RGB, CORAL_TEX_A, CORAL_TEX_W, CORAL_TEX_H, CORAL_TEX_W * 0.5f, CORAL_TEX_H * 0.5f,
   0.0f, 3.2f, 0.05f, 0.0f, 2
+};
+static const FishTex nudiTex = {
+  NUDI_TEX_RGB, NUDI_TEX_A, NUDI_TEX_W, NUDI_TEX_H, NUDI_TEX_W * 0.5f, NUDI_TEX_H * 0.5f,
+  0.320f, 9.0f, 0.16f, 1.25f, 0     // 大幅裙摆波：受惊游泳时整片外套膜起伏
 };
 static const FishTex chromisTex = {
   CHROMIS_TEX_RGB, CHROMIS_TEX_A, CHROMIS_TEX_W, CHROMIS_TEX_H, CHROMIS_TEX_W * 0.5f, CHROMIS_TEX_H * 0.5f,
@@ -295,6 +301,9 @@ inline bool buildChromiSprites() {
 inline bool buildAnemoneSprites() {
   return buildFishSprites(anemoneSpr, anemoneTex, SPR_ANEMONE, ANEMONE_SPR_N, 0, -48.0f, -48.0f, 49.0f, 51.0f, ANEMONE_SCALE, 12000);
 }
+inline bool buildNudiSprites() {
+  return buildFishSprites(nudiSpr, nudiTex, SP_NUDI, NUDI_SPR_N, 0, -60.0f, -36.0f, 60.0f, 36.0f, NUDI_SCALE, 18000);
+}
 inline bool buildCoralSprites() {
   return buildFishSprites(coralSpr, coralTex, SPR_CORAL, CORAL_SPR_N, 0, -44.0f, -35.0f, 42.0f, 43.0f, CORAL_SCALE, 12000);
 }
@@ -469,6 +478,22 @@ inline void drawChromiSprite(float cx, float cy, int dir, float pitch, float clo
   }
 }
 
+// 舞娘海蛞蝓：受惊展裙游泳时加一圈暖红柔光 + 精灵（mode=0 脊柱波做裙摆起伏）
+inline void drawNudiSprite(float cx, float cy, int dir, float pitch, float clock, float glow, float gape) {
+  if (nudiSpr.built != SP_NUDI && !buildNudiSprites()) return;
+  if (glow > 0.02f)
+    drawGlow(cx, cy, 66.0f + 8.0f * glow, 34.0f + 6.0f * glow, 255, 132, 96, 0.14f * glow);
+  int k = (int)(clock * NUDI_SPR_N / 6.2831853f) % NUDI_SPR_N;
+  if (k < 0) k += NUDI_SPR_N;
+  blitSprite(nudiSpr, k, cx, cy, dir, pitch);
+  if (gape > 0.05f) {
+    const float sc = nudiSpr.sc;
+    drawGapeAt(cx, cy, dir, pitch, (NUDI_MOUTH_U + 0.9f * gape) * sc, NUDI_MOUTH_V * sc,
+               (2.0f * gape + 0.6f) * sc, (1.8f * gape + 0.5f) * sc,
+               246, 206, 182, 136, 46, 48, gape);
+  }
+}
+
 // 摇曳装饰（海葵/软珊瑚）：固定位置、按相位循环帧
 inline void drawSwaySprite(const SpriteSet& s, float cx, float cy, float clock, int nf) {
   if (!s.rgb || !s.alpha) return;
@@ -488,6 +513,7 @@ inline void startSpriteWarmup() {
     if (chromiSpr.built != SPR_CHROMI) buildChromiSprites();
     if (anemoneSpr.built != SPR_ANEMONE) buildAnemoneSprites();
     if (coralSpr.built != SPR_CORAL) buildCoralSprites();
+    if (nudiSpr.built != SP_NUDI) buildNudiSprites();
     vTaskDelete(NULL);
   }, "sprwarm", 8192, nullptr, 1, nullptr, 0);
 }
