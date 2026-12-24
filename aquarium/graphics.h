@@ -276,11 +276,12 @@ inline void drawCaustics(uint32_t ms) {
     memcpy(g.buf + CAUS_Y0 * TFT_W, bgBuf + CAUS_Y0 * TFT_W, CAUS_H * TFT_W * sizeof(uint16_t));
     float t = ms / 1000.0f;
     for (int k = 0; k < 3; k++) {
-      // 光斑在沙面上方小幅横向漂移，不再贴着屏幕底边固定不动、也不连成一条亮带
-      float cx = 66 + k * 58 + sinf(t * (0.72f + 0.13f * k) + k * 2.1f) * 30;
+      // 光斑在沙面上方小幅横向漂移；中心与漂移幅度收紧到屏幕中部，
+      // 避免最左/最右光斑长期贴着左下角/右下角形成「固定色带」。
+      float cx = 74 + k * 46 + sinf(t * (0.72f + 0.13f * k) + k * 2.1f) * 18;
       float cy = 199 + k * 6 + sinf(t * 0.9f + k * 1.7f) * 2.6f;
-      float rx = 22 + k * 3, ry = 5.2f;
-      float aK = 0.030f + 0.014f * sinf(t * 1.6f + k * 1.7f);
+      float rx = 20 + k * 3, ry = 5.2f;
+      float aK = 0.028f + 0.013f * sinf(t * 1.6f + k * 1.7f);
       for (int y = (int)(cy - ry - 2); y <= (int)(cy + ry + 2); y++) {
         for (int x = (int)(cx - rx - 2); x <= (int)(cx + rx + 2); x++) {
           float dx = (x - cx) / rx, dy = (y - cy) / ry;

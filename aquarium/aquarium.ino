@@ -1542,6 +1542,8 @@ void loop() {
   uint32_t tS1 = millis();
   drawDust(ms);
   drawBubbles(ms, st.bubbles != 0);
+  // 左上角 HUD（饱食胶囊）画在鱼之前：让鱼游过左上角时盖在 HUD 之上，HUD 不再遮鱼
+  drawHud(st.species, st.hunger);
   uint32_t tS2 = millis();
 
   float t = ms / 1000.0f;
@@ -1607,7 +1609,6 @@ void loop() {
   }
   drawRipples(ms);
   drawParticles();
-  drawHud(st.species, st.hunger);
   endFrameDirty();
 
   // 整屏一次推送 + 固定 25 FPS
