@@ -1,0 +1,981 @@
+/*
+  赛博鱼缸 CyberAquarium —— 写实风像素水族箱（伪全息）
+  硬件：ESP32-S3-N16R8 + 1.54寸 ST7789 240x240 + 30mm 分光棱镜
+  接线：与 Pocket Reef / CyberSheep / CyberIsland 完全一致的 8 针（见 config.h）
+
+  三种鱼，可在手机上随时切换：
+    1) 白蝴蝶鲤：温和，中上层缓慢巡游，浮水鱼粮撒在水面，抬头到水面一口口吞；
+                  «逗它一下» 会兴奋地高速摆尾巡游并吐泡泡。
+    2) 泰国斗鱼：半月大尾蓝底红边，浮在水面；吃斗鱼颗粒，吃完/逗它会张鳍展鳃示威，
+                 每隔十几秒浮到水面换一口气（迷鳃鱼习性）。
+    3) 黄金虾虎：黄身冰蓝斑点，底栖，用胸鳍支在沙上；会低头拱沙、短距离蹦跳；
+                 吃沉底虾粮，沉到沙面后快速蹦过去一口吞掉。
+
+  互动：手机网页（选鱼种 / 投喂 / 逗它一下 / 气泡开关）；BOOT 短按投喂，长按切换鱼种。
+  画面：整帧内存缓冲 + 30MHz 一次整屏推送 + 固定 25 FPS；静态背景预渲染到 PSRAM，逐帧叠加动态元素。
+*/
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7789.h>
+#include <esp_heap_caps.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <Preferences.h>
+#include "config.h"
+#include "canvas.h"
+#include "graphics.h"
+#include "sprite.h"
+#include "web.h"
+
+Adafruit_ST7789 tft(&SPI, TFT_CS, TFT_DC, TFT_RST);
+FrameCanvas g(TFT_W, TFT_H);
+WebServer server(80);
+Preferences prefs;
+State st;
+
+Particle particles[MAX_PARTICLES];
+RippleFx ripples[MAX_RIPPLES];
+
+struct Pellet {
+  bool  on;
+  bool  landed;
+  uint8_t kind;        // 0 蝴蝶鲤浮粮 1 斗鱼颗粒 2 虾虎沉底虾粮
+  float x0, x, y, landY, vy, seed;
+};
+Pellet pellets[MAX_PELLETS];
+
+// ---------------- 运行期状态 ----------------
+uint32_t lastFrameMs = 0;
+
+// 蝴蝶鲤
+float kx = 120, ky = 108, kpitch = 0.04f, ktx = 120, kty = 100;
+int   kdir = 1;
+float kClock = 0;
+float kSpeed = 0;
+uint32_t kNextWander = 0, kGulpStart = 0, kExciteStart = 0;
+bool  kEating = false;
+int   kLock = -1, kAppDir = 1;      // 锁定的浮粮索引与接近方向（喂食期间不换目标，避免左右来回翻转）
+float kExTheta = 0, kExRho = 1.0f;  // 兴奋绕游时在椭圆轨道上的相位与径向收缩
+bool  kFeedPrev = false;
+
+// 泰国斗鱼
+float bx = 132, by = 108, bpitch = 0.02f, btx = 132, bty = 104;
+int   bdir = 1;
+float bClock = 0, bFlare = 0, bSpeed = 0;
+uint32_t bNextWander = 0, bGulpStart = 0, bFlareUntil = 0, bNextAir = 0;
+bool  bEating = false;
+bool  bAirMode = false;
+uint32_t bAirGulpStart = 0;
+int   bLock = -1, bAppDir = 1;
+bool  bFeedPrev = false;
+
+// 黄金虾虎
+float gx = 118, gy = GOBY_PERCH_Y;
+int   gdir = 1;
+float gpitch = 0.08f;
+float gClock = 0;
+uint8_t gState = 0;          // 0 歇息 1 蹦跳 2 拱沙 3 奔向食物 4 吞咽 5 满足摆尾
+uint32_t gStateStart = 0, gStateDur = 0;
+float gFromX = 118, gToX = 118;
+uint32_t gNextHop = 0, gNextSift = 0, gGulpStart = 0, gHappyStart = 0, gBlinkStart = 0, gNextBlink = 0;
+bool  gSifting = false;
+int   gHopSeed = 0;
+float gHopPh = 0;            // 赶路小跳的连续相位（3Hz，逐帧累加，避免 25fps 下混叠乱跳）
+
+// 函数声明
+void saveState();
+void spawnFeed();
+void triggerTease();
+
+// ============================================================
+// 存档与离线衰减
+// ============================================================
+void defaultState() {
+  memset(&st, 0, sizeof(st));
+  st.magic = STATE_MAGIC;
+  st.species = SP_KOI;
+  st.bubbles = 1;
+  st.feedCount = 0;
+  st.hunger = 74;
+  st.happy = 78;
+}
+
+void saveState() {
+  prefs.begin("aqua", false);
+  prefs.putBytes("st", &st, sizeof(st));
+  prefs.end();
+}
+
+void loadState() {
+  prefs.begin("aqua", true);
+  size_t n = prefs.getBytes("st", &st, sizeof(st));
+  prefs.end();
+  if (n != sizeof(st) || st.magic != STATE_MAGIC) {
+    defaultState();
+    saveState();
+  }
+  if (st.species >= SPECIES_COUNT) st.species = SP_KOI;
+  st.hunger = constrain(st.hunger, 0.0f, 100.0f);
+  st.happy = constrain(st.happy, 0.0f, 100.0f);
+}
+
+// ============================================================
+// 食物：按鱼种给对应饲料
+// ============================================================
+void spawnRipple(float x, float y, float r0, uint32_t dur) {
+  for (int i = 0; i < MAX_RIPPLES; i++) {
+    if (!ripples[i].on) {
+      ripples[i].on = true;
+      ripples[i].x = x; ripples[i].y = y; ripples[i].born = millis();
+      ripples[i].r0 = r0; ripples[i].dur = dur;
+      return;
+    }
+  }
+}
+
+void spawnFeed() {
+  int kind = st.species;
+  int n = 3;
+  for (int i = 0; i < n; i++) {
+    int slot = -1;
+    for (int k = 0; k < MAX_PELLETS; k++) if (!pellets[k].on) { slot = k; break; }
+    if (slot < 0) break;
+    Pellet& p = pellets[slot];
+    p.on = true;
+    p.landed = false;
+    p.kind = (uint8_t)kind;
+    // 落点限制在中间区域：给鱼留出「站到颗粒一侧再抬头张嘴」的站位空间
+    int ax0 = 86, ax1 = 155;
+    if (kind == SP_BETTA) { ax0 = 106; ax1 = 159; }
+    else if (kind == SP_GOBY) { ax0 = 70; ax1 = 167; }
+    p.x0 = random(ax0, ax1);
+    p.x = p.x0;
+    p.seed = random(0, 628) / 100.0f;
+    if (kind == SP_GOBY) {
+      p.y = 14 + i * 5;
+      p.vy = 20 + random(0, 8);
+      p.landY = sandLine(p.x) - 2.0f;
+    } else {
+      p.y = 13;
+      p.vy = 0;
+      p.landY = 13;
+      spawnRipple(p.x, 14, 5, 900);
+    }
+  }
+  st.feedCount++;
+  saveState();
+}
+
+// ============================================================
+// 「逗它一下」：每种鱼展示真实习性动作
+// ============================================================
+void triggerTease() {
+  uint32_t ms = millis();
+  if (st.species == SP_KOI) {
+    // 兴奋：从当前位置投影到椭圆轨道，沿轨道匀速绕游（不再追一个比鱼快的动态目标）
+    kExciteStart = ms;
+    kNextWander = 0;
+    kLock = -1;
+    float ex = (kx - KOI_EX_CX) / KOI_EX_RX, ey = (ky - KOI_EX_CY) / KOI_EX_RY;
+    kExTheta = atan2f(ey, ex);
+    kExRho = clampf(sqrtf(ex * ex + ey * ey), 0.28f, 1.30f);
+  } else if (st.species == SP_BETTA) {
+    bFlareUntil = ms + 2400;
+  } else {
+    // 虾虎：连跳两下并扬起细沙
+    if (gState == 0 || gState == 2) {
+      gState = 1;
+      gStateStart = ms;
+      gStateDur = GOBY_HOP_MS;
+      gFromX = gx;
+      float nx = gx + (gdir > 0 ? 34 : -34);
+      if (nx > GOBY_MAXX) { nx = gx - 34; gdir = -1; }
+      if (nx < GOBY_MINX) { nx = gx + 34; gdir = 1; }
+      gToX = nx;
+      gdir = (nx >= gx) ? 1 : -1;
+      gHopSeed++;
+    }
+  }
+  st.happy = min(100.0f, st.happy + 5.0f);
+  saveState();
+}
+
+// ============================================================
+// 吞食嘴型
+// ============================================================
+inline float gapeFrom(uint32_t start, uint32_t ms) {
+  if (start == 0) return 0;
+  uint32_t el = ms - start;
+  if (el >= GULP_MS) return 0;
+  float p = el / (float)GULP_MS;
+  if (p < 0.25f) return p / 0.25f;
+  if (p < 0.62f) return 1.0f;
+  return (1.0f - p) / 0.38f;
+}
+
+inline bool gulpActive(uint32_t start, uint32_t ms) {
+  return start != 0 && (ms - start) < GULP_MS;
+}
+
+// 吃掉某颗粒
+void eatPellet(int idx, uint32_t ms) {
+  Pellet& p = pellets[idx];
+  float px = p.x, py = p.y;
+  p.on = false;
+  st.hunger = min(100.0f, st.hunger + 18.0f);
+  st.happy = min(100.0f, st.happy + 6.0f);
+  if (p.kind == SP_GOBY) {
+    // 沙面上一小口：扬起细沙
+    for (int k = 0; k < 6; k++)
+      spawnParticle(px + random(-3, 4), py - 1, random(-14, 15) / 10.0f, random(-16, -4) / 10.0f, 0.035f,
+                    random(14, 24), 228, 208, 160, false, (uint8_t)1);
+  } else {
+    // 水面：涟漪 + 气泡
+    spawnRipple(px, 14, 4, 1100);
+    for (int k = 0; k < 3; k++)
+      spawnParticle(px + random(-5, 6), 16, 0, random(-18, -9) / 10.0f, -0.004f, random(20, 34), 220, 244, 252, true, (uint8_t)(1 + (k % 2)));
+  }
+  st.feedCount++;
+}
+
+// ============================================================
+// 食物更新
+// ============================================================
+void updatePellets(uint32_t ms, float dt) {
+  float t = ms / 1000.0f;
+  for (int i = 0; i < MAX_PELLETS; i++) {
+    Pellet& p = pellets[i];
+    if (!p.on) continue;
+    if (p.kind == SP_GOBY) {
+      if (!p.landed) {
+        p.y += p.vy * dt;
+        p.x = p.x0 + sinf(t * 2.0f + p.seed) * 2.4f;
+        if (p.y >= p.landY) {
+          p.y = p.landY;
+          p.landed = true;
+          // 落底轻尘
+          for (int k = 0; k < 3; k++)
+            spawnParticle(p.x + random(-2, 3), p.y + 1, random(-8, 9) / 10.0f, random(-8, -2) / 10.0f, 0.02f,
+                          random(8, 16), 226, 206, 160, false, (uint8_t)1);
+        }
+      }
+    } else {
+      p.y = 13.0f + 0.7f * sinf(t * 2.4f + p.seed);
+    }
+  }
+}
+
+int nearestPellet(float x, uint8_t kind, bool onlyLanded) {
+  int best = -1;
+  float bd = 1e9f;
+  for (int i = 0; i < MAX_PELLETS; i++) {
+    Pellet& p = pellets[i];
+    if (!p.on || p.kind != kind) continue;
+    if (onlyLanded && !p.landed) continue;
+    float d = fabsf(p.x - x);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+bool anyPellet(uint8_t kind) { return nearestPellet(120, kind, false) >= 0; }
+int  anyPelletIdx(uint8_t kind) {
+  for (int i = 0; i < MAX_PELLETS; i++)
+    if (pellets[i].on && pellets[i].kind == kind) return i;
+  return -1;
+}
+
+// ============================================================
+// 蝴蝶鲤行为
+// ============================================================
+// 锁定一颗浮粮：喂食期间不换目标（换目标会让接近方向反转 → 原地左右翻转抽搐）
+int pickKoiPellet() {
+  if (kLock >= 0 && pellets[kLock].on && pellets[kLock].kind == SP_KOI) return kLock;
+  int best = -1;
+  float bs = 1e9f;
+  for (int i = 0; i < MAX_PELLETS; i++) {
+    Pellet& p = pellets[i];
+    if (!p.on || p.kind != SP_KOI) continue;
+    float s = fabsf(p.x - kx) + 0.35f * fabsf(p.y - ky);
+    int d = (p.x >= kx) ? 1 : -1;
+    if (d != kdir) s += 26.0f;          // 优先同侧，少掉头
+    if (s < bs) { bs = s; best = i; }
+  }
+  kLock = best;
+  if (best >= 0) kAppDir = (pellets[best].x >= kx) ? 1 : -1;
+  return best;
+}
+
+// 退出喂食/兴奋后，沿当前朝向挑一个前方漫游点（避免在原地镜像翻转）
+void koiWanderAhead(uint32_t ms) {
+  int tx = (int)(kx + kdir * random(18, 38));
+  int ty = (int)(ky + random(-12, 13));
+  ktx = constrain(tx, (int)KOI_MINX, (int)KOI_MAXX);
+  kty = constrain(ty, (int)KOI_MINY, (int)KOI_MAXY);
+  kNextWander = ms + random(2600, 5600);
+}
+
+void updateKoi(uint32_t ms, float dt) {
+  bool excited = (kExciteStart != 0 && (ms - kExciteStart) < TEASE_MS);
+  if (kExciteStart != 0 && !excited) {
+    kExciteStart = 0;
+    kExRho = 1.0f;
+    koiWanderAhead(ms);
+  }
+
+  int pi = pickKoiPellet();
+  bool feeding = (pi >= 0);
+  if (kFeedPrev && !feeding) koiWanderAhead(ms);
+  kFeedPrev = feeding;
+
+  const float kSc = KOI_SCALE;
+  const float mu = KOI_MOUTH_U * kSc, mv = KOI_MOUTH_V * kSc;
+  float moved = 0;
+  float tp = kpitch;
+  float pitchClamp = 0.60f, pitchRate = 0.10f;
+
+  if (feeding) {
+    // 进食优先：锁定的颗粒 + 固定接近方向；站位在颗粒一侧，身体斜仰 20° 让嘴贴到颗粒
+    Pellet& p = pellets[pi];
+    kdir = kAppDir;
+    kExciteStart = 0;            // 喂食打断兴奋绕游（否则吃完会瞬移回旧轨道点）
+    const float feedPitch = 0.34f;
+    float caT = cosf(feedPitch), saT = sinf(feedPitch);
+    float ca = cosf(kpitch), sa = sinf(kpitch);
+    float mouthX = kx + kdir * (mu * ca + mv * sa);
+    float mouthY = ky + (-mu * sa + mv * ca);
+    // 站位点：身体斜仰 20°，嘴正好落在颗粒上
+    float tx = p.x - kdir * (mu * caT + mv * saT);
+    float ty = p.y + 1.0f + mu * saT - mv * caT;
+    if (ty < 16.0f) ty = 16.0f;
+    float dxT = tx - kx, dyT = ty - ky;
+    float dT = sqrtf(dxT * dxT + dyT * dyT);
+    // 只有真正到站位后（且嘴对着颗粒）才张嘴吞；半路头扫过颗粒不触发，避免「定住-松开」抖动
+    bool atPellet = (dT < 3.0f) && (fabsf(mouthX - p.x) < 6.4f * kSc && fabsf(mouthY - p.y) < 7.0f * kSc);
+    if (atPellet) {
+      if (kGulpStart == 0) kGulpStart = ms;
+      uint32_t el = ms - kGulpStart;
+      if (el > 110 && el < 250) {
+        eatPellet(pi, ms);
+        kGulpStart = 0;
+        kEating = false;
+      } else {
+        kEating = true;
+      }
+      tp = feedPitch + 0.05f * gapeFrom(kGulpStart, ms);
+      pitchRate = 0.16f;
+    } else {
+      kGulpStart = 0;
+      kEating = false;
+      // 到目标的距离越近越慢，平滑滑到站位后停稳，不硬刹
+      float speed = KOI_DART * 0.62f;
+      if (dT < 30.0f) speed *= (0.22f + 0.78f * dT / 30.0f);
+      float pathPitch = atan2f(-dyT, fabsf(dxT) + 6.0f);
+      float near = clampf(1.0f - dT / 22.0f);        // 接近站位时抬头角收敛到进食角
+      tp = mixf(constrain(pathPitch, -0.62f, 0.74f), feedPitch, near);
+      pitchRate = 0.12f;
+      if (dT > 0.8f) {
+        float step = speed * dt;
+        if (step > dT) step = dT;
+        kx += dxT / dT * step;
+        ky += dyT / dT * step;
+        moved = step;
+      }
+    }
+  } else if (excited) {
+    // 兴奋：沿椭圆轨道匀速绕游。位置直接由轨道参数给出，速度方向即轨道切向，
+    // 掉头只发生在轨道左右两端（此时鱼身近乎竖直，镜像翻转不可见）
+    kGulpStart = 0;
+    kEating = false;
+    kLock = -1;
+    kExRho += (1.0f - kExRho) * min(1.0f, dt * 2.6f);
+    float s0 = sinf(kExTheta), c0 = cosf(kExTheta);
+    float tanLen = sqrtf(KOI_EX_RX * KOI_EX_RX * s0 * s0 + KOI_EX_RY * KOI_EX_RY * c0 * c0);
+    float dTh = (KOI_DART * 0.88f) / (tanLen * (kExRho > 0.55f ? kExRho : 0.55f)) * dt;
+    float oldX = kx, oldY = ky;
+    kExTheta += dTh;
+    if (kExTheta > 6.2831853f) kExTheta -= 6.2831853f;
+    kx = KOI_EX_CX + KOI_EX_RX * kExRho * cosf(kExTheta);
+    ky = KOI_EX_CY + KOI_EX_RY * kExRho * sinf(kExTheta);
+    float vx = kx - oldX, vy = ky - oldY;
+    moved = sqrtf(vx * vx + vy * vy);
+    if (fabsf(vx) > 0.02f) kdir = (vx > 0) ? 1 : -1;
+    tp = atan2f(-vy, fabsf(vx) + 1.5f);
+    pitchClamp = 1.05f;
+    pitchRate = 0.16f;
+    if (random(0, 36) == 0)
+      spawnParticle(kx + kdir * mu * 0.9f, ky + mv - 2.0f, 0.0f, -0.3f, -0.006f, 26, 220, 244, 252, true, (uint8_t)1);
+  } else {
+    kGulpStart = 0;
+    kEating = false;
+    if (ms > kNextWander || (fabsf(kx - ktx) < 4 && fabsf(ky - kty) < 4)) {
+      ktx = random((int)KOI_MINX, (int)KOI_MAXX);
+      kty = random((int)KOI_MINY, (int)KOI_MAXY);
+      kNextWander = ms + random(2600, 5600);
+    }
+    float dx = ktx - kx, dy = kty - ky;
+    float dT = sqrtf(dx * dx + dy * dy);
+    float speed = KOI_CRUISE * (st.hunger < 25 ? 0.65f : 1.0f);
+    if (dT > 0.8f) {
+      float step = speed * dt;
+      if (step > dT) step = dT;
+      kx += dx / dT * step;
+      ky += dy / dT * step;
+      moved = step;
+      if (fabsf(dx) > 8.0f) kdir = dx > 0 ? 1 : -1;      // 目标明显在身后才掉头
+      if (dT > 6.0f) tp = atan2f(-dy, fabsf(dx) + 8.0f);
+    }
+  }
+
+  tp = constrain(tp, -pitchClamp, pitchClamp);
+  kpitch += (tp - kpitch) * pitchRate;
+
+  // 屏幕安全边界（固定值，不随模式跳变：旧版进食/平时边界不同，吃完最后一颗会瞬移一截）
+  if (kx < 30.0f) kx = 30.0f;
+  if (kx > 212.0f) kx = 212.0f;
+  if (ky > 165.0f) ky = 165.0f;
+  if (ky < 13.0f) ky = 13.0f;
+
+  kSpeed = moved / (dt > 0 ? dt : 0.04f);
+  // 摆尾相位：频率随速度平滑变化，每帧最多前进 1 个精灵帧
+  kClock += dt * 6.2831853f * (0.46f + 0.46f * min(kSpeed / 30.0f, 1.0f)) * ((excited && !feeding) ? 1.05f : 1.0f);
+  if (kClock > 6283.0f) kClock -= 6283.0f;
+}
+
+// ============================================================
+// 泰国斗鱼行为
+// ============================================================
+int pickBettaPellet() {
+  if (bLock >= 0 && pellets[bLock].on && pellets[bLock].kind == SP_BETTA) return bLock;
+  int best = -1;
+  float bs = 1e9f;
+  for (int i = 0; i < MAX_PELLETS; i++) {
+    Pellet& p = pellets[i];
+    if (!p.on || p.kind != SP_BETTA) continue;
+    float s = fabsf(p.x - bx) + 0.35f * fabsf(p.y - by);
+    int d = (p.x >= bx) ? 1 : -1;
+    if (d != bdir) s += 22.0f;
+    if (s < bs) { bs = s; best = i; }
+  }
+  bLock = best;
+  if (best >= 0) bAppDir = (pellets[best].x >= bx) ? 1 : -1;
+  return best;
+}
+
+void bettaWanderAhead(uint32_t ms) {
+  int tx = (int)(bx + bdir * random(12, 26));
+  int ty = (int)(by + random(-12, 13));
+  btx = constrain(tx, 76, 188);
+  bty = constrain(ty, (int)BETTA_MINY, (int)BETTA_MAXY);
+  bNextWander = ms + random(2600, 5200);
+}
+
+void updateBetta(uint32_t ms, float dt) {
+  // 展鳍：吃完 / 逗它 / 偶尔自发示威
+  static uint32_t nextRandomFlare = 6000;
+  if (ms > nextRandomFlare && bFlareUntil < ms && !bAirMode) {
+    bFlareUntil = ms + 1500;
+    nextRandomFlare = ms + random(12000, 22000);
+  }
+  bool wantFlare = (bFlareUntil > ms);
+  bFlare += ((wantFlare ? 1.0f : 0.0f) - bFlare) * 0.12f;
+
+  if (bNextAir == 0) bNextAir = ms + random(7000, 13000);
+
+  int pi = pickBettaPellet();
+  bool feeding = (pi >= 0);
+  if (bFeedPrev && !feeding) {
+    bFlareUntil = ms + 1900;        // 吃完收尾：满意地展鳍悬停
+    bettaWanderAhead(ms);
+  }
+  bFeedPrev = feeding;
+
+  const float bSc = BETTA_SCALE;
+  const float mu = BETTA_MOUTH_U * bSc, mv = BETTA_MOUTH_V * bSc;
+  float moved = 0;
+  float tp = 0.02f;
+  float pitchRate = 0.12f;
+  bEating = false;
+
+  if (feeding) {
+    // 进食优先：锁定颗粒 + 固定接近方向；站位在颗粒一侧、抬头 20° 让嘴贴到颗粒
+    Pellet& p = pellets[pi];
+    bdir = bAppDir;
+    bAirMode = false;
+    bFlareUntil = 0;                // 进食时不摆展鳍
+    const float feedPitch = 0.34f;
+    float caT = cosf(feedPitch), saT = sinf(feedPitch);
+    float ca = cosf(bpitch), sa = sinf(bpitch);
+    float mouthX = bx + bdir * (mu * ca + mv * sa);
+    float mouthY = by + (-mu * sa + mv * ca);
+    float tx = p.x - bdir * (mu * caT + mv * saT);
+    float ty = p.y + 1.0f + mu * saT - mv * caT;
+    if (ty < 22.0f) ty = 22.0f;
+    float dxT = tx - bx, dyT = ty - by;
+    float dT = sqrtf(dxT * dxT + dyT * dyT);
+    // 到站位且嘴对着颗粒才张嘴（半路扫过不触发，避免「定住-松开」）
+    bool atPellet = (dT < 3.0f) && (fabsf(mouthX - p.x) < 4.8f && fabsf(mouthY - p.y) < 5.6f);
+    if (atPellet) {
+      if (bGulpStart == 0) bGulpStart = ms;
+      uint32_t el = ms - bGulpStart;
+      if (el > 100 && el < 240) {
+        eatPellet(pi, ms);
+        bGulpStart = 0;
+      } else {
+        bEating = true;
+      }
+      tp = feedPitch + 0.05f * gapeFrom(bGulpStart, ms);
+      pitchRate = 0.16f;
+    } else {
+      bGulpStart = 0;
+      float speed = BETTA_DART * 0.85f;
+      if (dT < 24.0f) speed *= (0.20f + 0.80f * dT / 24.0f);
+      float pathPitch = atan2f(-dyT, fabsf(dxT) + 6.0f);
+      float near = clampf(1.0f - dT / 18.0f);
+      tp = mixf(constrain(pathPitch, -0.50f, 0.68f), feedPitch, near);
+      if (dT > 0.8f) {
+        float step = speed * dt;
+        if (step > dT) step = dT;
+        bx += dxT / dT * step;
+        by += dyT / dT * step;
+        moved = step;
+      }
+    }
+  } else if (bAirMode) {
+    // 上浮换气（迷鳃鱼习性）
+    bGulpStart = 0;
+    if (by < 36.0f) {
+      if (bAirGulpStart == 0) bAirGulpStart = ms;
+      uint32_t el = ms - bAirGulpStart;
+      if (el > 120 && el < 420) {
+        bGulpStart = bAirGulpStart;
+        if (el > 240 && el < 264) {
+          // 换完气吐一串小气泡
+          for (int k = 0; k < 3; k++)
+            spawnParticle(bx + bdir * mu + random(-3, 4), 20 + k * 2, 0, random(-12, -6) / 10.0f, -0.003f, 28 + k * 6, 220, 244, 252, true, (uint8_t)(1 + (k % 2)));
+        }
+      }
+      if (el > 520) { bAirMode = false; bGulpStart = 0; bNextAir = ms + random(9000, 17000); }
+      tp = 0.12f;
+    } else {
+      float dy = 34.0f - by;
+      float step = 22.0f * dt;
+      if (step > dy) step = dy;
+      by += step;
+      moved = step;
+      bx += (130.0f - bx) * min(1.0f, dt * 0.9f);
+      bdir = (bx > 122.0f) ? -1 : 1;
+      tp = 0.36f;
+    }
+  } else {
+    if (ms > bNextAir) {
+      bAirMode = true;
+      bAirGulpStart = 0;
+      bFlareUntil = 0;           // 不再摆展鳍
+    } else {
+      if (wantFlare) {
+        // 展鳍示威：原地悬停，鳍在慢摆（draw 里叠一点游移），不再追漫游点
+        btx = bx; bty = by;
+        if (fabsf(bx - 132.0f) > 14.0f) bdir = (bx > 132.0f) ? -1 : 1;
+      } else if (ms > bNextWander || (fabsf(bx - btx) < 3 && fabsf(by - bty) < 3)) {
+        btx = random((int)BETTA_MINX, (int)BETTA_MAXX);
+        bty = random((int)BETTA_MINY, (int)BETTA_MAXY);
+        bNextWander = ms + random(2600, 5200);
+      }
+      float dx = btx - bx, dy = bty - by;
+      float dT = sqrtf(dx * dx + dy * dy);
+      float speed = BETTA_CRUISE * (st.hunger < 25 ? 0.7f : 1.0f);
+      if (dT > 0.8f) {
+        float step = speed * dt;
+        if (step > dT) step = dT;
+        bx += dx / dT * step;
+        by += dy / dT * step;
+        moved = step;
+        if (fabsf(dx) > 6.0f) bdir = dx > 0 ? 1 : -1;
+        if (dT > 5.0f) tp = atan2f(-dy, fabsf(dx) + 6.0f);
+      }
+    }
+  }
+
+  tp = constrain(tp, -0.46f, 0.60f);
+  bpitch += (tp - bpitch) * pitchRate;
+
+  // 屏幕安全边界（固定值，不随模式跳变，避免吃完最后一颗时瞬移）
+  if (bx < 72.0f) bx = 72.0f;
+  if (bx > 192.0f) bx = 192.0f;
+  if (by < 24.0f) by = 24.0f;
+  if (by > 156.0f) by = 156.0f;
+
+  bSpeed = moved / (dt > 0 ? dt : 0.04f);
+  bClock += dt * 6.2831853f * (0.40f + 0.30f * min(bSpeed / 24.0f, 1.0f) + 0.36f * bFlare);
+  if (bClock > 6283.0f) bClock -= 6283.0f;
+}
+
+// ============================================================
+// 黄金虾虎行为
+// ============================================================
+inline float gobyBaseY(float x) { return GOBY_PERCH_Y; }
+
+void updateGoby(uint32_t ms, float dt) {
+  float speed = 0;
+
+  // 眨眼
+  if (gNextBlink == 0) gNextBlink = ms + random(2200, 4200);
+  if (ms > gNextBlink) { gBlinkStart = ms; gNextBlink = ms + random(2400, 5200); }
+  if (gBlinkStart != 0 && ms - gBlinkStart > 170) gBlinkStart = 0;
+
+  // 1) 有沉底虾粮 → 快速赶去吃
+  int pi = -1;
+  float bestD = 1e9f;
+  for (int i = 0; i < MAX_PELLETS; i++) {
+    Pellet& p = pellets[i];
+    if (!p.on || p.kind != SP_GOBY) continue;
+    float d = fabsf(p.x - gx);
+    if (d < bestD) { bestD = d; pi = i; }
+  }
+  if (pi >= 0 && gState != 4 && gState != 5) {
+    Pellet& p = pellets[pi];
+    // 若颗粒还在下沉且离得远：抬头盯着它等待
+    if (!p.landed && p.y < 150) {
+      gState = 0;
+      if (fabsf(p.x - gx) > 6.0f) gdir = (p.x >= gx) ? 1 : -1;   // 大死区：颗粒左右漂 ±2.4px 不跟着来回翻
+      gpitch += (0.24f - gpitch) * 0.10f;
+      gy += (GOBY_PERCH_Y - gy) * 0.25f;
+    } else {
+      if (gState != 3) { gStateStart = ms; gHopPh = 0; }
+      gState = 3;
+      float dx = p.x - gx;
+      float adx = fabsf(dx);
+      if (fabsf(dx) > 3.5f) gdir = (dx > 0) ? 1 : -1;     // 带死区，避免在颗粒正下方来回翻转
+      if (p.landed && adx < 11.0f) {
+        gState = 4;
+        gGulpStart = ms;
+        gy = GOBY_PERCH_Y;
+      } else if (adx > 0.5f) {
+        // 快速蹦跳式前进：3Hz 小跳，相位逐帧累加（旧版按 millis 算 4Hz|sin| 在 25fps 下混叠成乱跳）
+        float stp = 132.0f * dt;
+        if (stp > adx) stp = adx;
+        gx += (dx > 0 ? 1 : -1) * stp;
+        speed = stp / dt;
+        gHopPh += dt * 6.2831853f * 3.0f;
+        if (gHopPh > 6283.1853f) gHopPh -= 6283.1853f;
+        gy = GOBY_PERCH_Y - 3.5f * fabsf(sinf(gHopPh));
+        gpitch += (((p.landed ? -0.08f : 0.16f)) - gpitch) * 0.12f;
+      } else {
+        // 已到落点正下方：收脚等颗粒落地
+        gy += (GOBY_PERCH_Y - gy) * 0.25f;
+        gpitch += (((p.landed ? -0.08f : 0.22f)) - gpitch) * 0.12f;
+      }
+    }
+  } else if (gState == 4) {
+    // 吞咽：低头一口
+    gy += (GOBY_PERCH_Y - gy) * 0.3f;
+    gpitch += ((-0.10f) - gpitch) * 0.18f;
+    uint32_t el = ms - gGulpStart;
+    if (el > 70 && el < 230 && pi >= 0) {
+      eatPellet(pi, ms);
+      gState = 5;
+      gHappyStart = ms;
+    }
+    if (el > GULP_MS) { gState = 0; gGulpStart = 0; }
+  } else if (gState == 5) {
+    // 吃完满足地原地轻跳摆尾
+    uint32_t el = ms - gHappyStart;
+    float p = el / 900.0f;
+    gy = GOBY_PERCH_Y - 4.0f * fabsf(sinf(p * 6.2831853f));
+    gpitch += (0.08f - gpitch) * 0.15f;
+    gClock += dt * 6.2831853f * 0.25f;
+    if (el > 900) { gState = 0; gNextHop = ms + random(1500, 3000); }
+  } else if (gState == 1) {
+    // 蹦跳换位置：抛物线 + 俯仰平滑翻转（旧版在最高点俯仰突变）
+    uint32_t el = ms - gStateStart;
+    float p = clampf(el / (float)gStateDur);
+    gx = gFromX + (gToX - gFromX) * p;
+    gy = GOBY_PERCH_Y - 9.0f * sinf(p * 3.1415926f);
+    gpitch = 0.08f + 0.20f * sinf(p * 6.2831853f);
+    speed = fabsf(gToX - gFromX) / (gStateDur / 1000.0f);
+    if (el >= gStateDur) {
+      gx = gToX;
+      gState = 0;
+      gy = GOBY_PERCH_Y;
+      gpitch = 0.08f;
+      gNextHop = ms + random(2600, 5200);
+      for (int k = 0; k < 4; k++)
+        spawnParticle(gx + random(-5, 6), gy + 10, random(-10, 11) / 10.0f, random(-10, -2) / 10.0f, 0.03f,
+                      random(10, 20), 228, 208, 160, false, (uint8_t)1);
+    }
+  } else if (gState == 2) {
+    // 低头拱沙：嘴一张一合，吐出细沙
+    uint32_t el = ms - gStateStart;
+    float p = el / (float)gStateDur;
+    gpitch += ((-0.34f) - gpitch) * 0.14f;
+    gy = GOBY_PERCH_Y + 3.0f * sinf(p * 3.1415926f);
+    if (el < gStateDur * 0.55f) {
+      gSifting = true;
+      gGulpStart = gStateStart + 60;      // 张嘴
+      if (random(0, 6) == 0)
+        spawnParticle(gx + gdir * (GOBY_MOUTH_U * GOBY_SCALE), gy + 6, gdir * (random(4, 12) / 10.0f), random(-6, 2) / 10.0f, 0.035f,
+                      random(10, 22), 228, 208, 160, false, (uint8_t)1);
+    } else {
+      gSifting = false;
+      gGulpStart = 0;
+    }
+    if (el >= gStateDur) {
+      gState = 0;
+      gSifting = false;
+      gGulpStart = 0;
+      gNextSift = ms + random(4800, 9800);
+    }
+  } else {
+    // 歇息：胸鳍支在沙上，偶尔眨眼、摆尾
+    if (gGulpStart != 0 && !gulpActive(gGulpStart, ms)) gGulpStart = 0;
+    gSifting = false;
+    gy += (GOBY_PERCH_Y - gy) * 0.2f;
+    gpitch += (0.08f - gpitch) * 0.10f;
+    if (gNextHop == 0) gNextHop = ms + random(2400, 4800);
+    if (gNextSift == 0) gNextSift = ms + random(4200, 7600);
+    if (ms > gNextSift && pi < 0) {
+      gState = 2; gStateStart = ms; gStateDur = GOBY_SIFT_MS;
+    } else if (ms > gNextHop && pi < 0) {
+      gState = 1; gStateStart = ms; gStateDur = GOBY_HOP_MS;
+      gFromX = gx;
+      float nx = gx + (random(0, 2) ? 1 : -1) * random(22, 44);
+      if (nx < GOBY_MINX) nx = GOBY_MINX + random(4, 24);
+      if (nx > GOBY_MAXX) nx = GOBY_MAXX - random(4, 24);
+      gToX = nx;
+      gdir = nx >= gx ? 1 : -1;
+      gHopSeed++;
+    }
+  }
+
+  if (gx < GOBY_MINX) gx = GOBY_MINX;
+  if (gx > GOBY_MAXX) gx = GOBY_MAXX;
+  gClock += dt * 6.2831853f * (0.55f + 0.40f * min(speed / 60.0f, 1.0f));
+  if (gClock > 6283.0f) gClock -= 6283.0f;
+}
+
+// ============================================================
+// Web 处理
+// ============================================================
+void handleRoot() { server.send_P(200, "text/html", PAGE); }
+
+void clearPellets() {
+  for (int i = 0; i < MAX_PELLETS; i++) pellets[i].on = false;
+}
+
+void setSpecies(int id) {
+  if (id < 0 || id >= SPECIES_COUNT) return;
+  st.species = (uint8_t)id;
+  clearPellets();
+  kEating = false; bEating = false;
+  kGulpStart = 0; bGulpStart = 0; bAirMode = false; bFlareUntil = 0; bFlare = 0;
+  kExciteStart = 0; kExRho = 1.0f;
+  kLock = -1; bLock = -1; kFeedPrev = false; bFeedPrev = false;
+  gState = 0;
+  gSifting = false; gGulpStart = 0; gHopPh = 0;
+  kx = 120; ky = 108; kdir = 1; kpitch = 0.05f; ktx = 130; kty = 100;
+  bx = 132; by = 108; bdir = 1; bpitch = 0.02f; btx = 132; bty = 104;
+  gx = 118; gdir = 1; gpitch = 0.08f; gy = GOBY_PERCH_Y;
+  st.happy = min(100.0f, st.happy + 2.0f);
+  saveState();
+}
+
+void handleAction() {
+  String act = server.arg("act");
+  if (act == "feed") {
+    spawnFeed();
+    String key = st.species == SP_KOI ? "feed_koi" : (st.species == SP_BETTA ? "feed_betta" : "feed_goby");
+    server.send(200, "text/plain", actionToast(key));
+    return;
+  }
+  if (act == "tease") {
+    triggerTease();
+    String key = st.species == SP_KOI ? "tease_koi" : (st.species == SP_BETTA ? "tease_betta" : "tease_goby");
+    server.send(200, "text/plain", actionToast(key));
+    return;
+  }
+  if (act == "bubbles") {
+    st.bubbles = st.bubbles ? 0 : 1;
+    saveState();
+    server.send(200, "text/plain", st.bubbles ? "气泡已打开" : "气泡已关闭");
+    return;
+  }
+  if (act == "species") {
+    int id = server.hasArg("id") ? server.arg("id").toInt() : 0;
+    setSpecies(id);
+    String msg = "已换成 ";
+    msg += (st.species == SP_KOI ? "白蝴蝶鲤" : (st.species == SP_BETTA ? "泰国斗鱼" : "黄金虾虎"));
+    server.send(200, "text/plain", msg);
+    return;
+  }
+  server.send(200, "text/plain", "ok");
+}
+
+void handleStatus() {
+  char buf[48];
+  snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%lu",
+           (int)st.species, (int)(st.hunger + 0.5f), (int)(st.happy + 0.5f),
+           (int)st.bubbles, (unsigned long)st.feedCount);
+  server.send(200, "text/plain", buf);
+}
+
+// ============================================================
+// setup / loop
+// ============================================================
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_BOOT, INPUT_PULLUP);
+
+  SPI.begin(TFT_SCLK, -1, TFT_MOSI, TFT_CS);
+  tft.init(TFT_W, TFT_H, SPI_MODE0);
+  tft.setSPISpeed(TFT_SPI_SPEED);
+  tft.setRotation(TFT_ROTATION);
+  tft.fillScreen(ST77XX_BLACK);
+
+  if (!g.alloc()) {
+    Serial.println("FRAMEBUFFER ALLOC FAILED");
+    while (1) delay(1000);
+  }
+  // 背景帧优先放内部 RAM：PSRAM 整幅 memcpy 要 ~20ms，内部 RAM 只要 ~1ms
+  bgBuf = (uint16_t*)heap_caps_malloc((size_t)TFT_W * TFT_H * sizeof(uint16_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  bool bgInternal = (bgBuf != nullptr);
+  if (!bgBuf) bgBuf = (uint16_t*)heap_caps_malloc((size_t)TFT_W * TFT_H * sizeof(uint16_t), MALLOC_CAP_SPIRAM);
+  if (!bgBuf) {
+    Serial.println("BG BUFFER ALLOC FAILED");
+    while (1) delay(1000);
+  }
+  Serial.printf("bgBuf in %s, free heap %u, free psram %u\n", bgInternal ? "IRAM" : "PSRAM",
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+  buildBackground();
+  buildSurfacePhases();
+  memcpy(g.buf, bgBuf, (size_t)TFT_W * TFT_H * sizeof(uint16_t));
+  loadState();
+  if (st.species == SP_KOI) buildKoiSprites();
+  else if (st.species == SP_BETTA) buildBettaSprites();
+  else buildGobySprites();
+  memset(pellets, 0, sizeof(pellets));
+  memset(ripples, 0, sizeof(ripples));
+  memset(particles, 0, sizeof(particles));
+  kNextWander = bNextWander = 0;
+  bNextAir = 0; gNextHop = 0; gNextSift = 0;
+
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(AP_SSID);
+  server.on("/", handleRoot);
+  server.on("/a", handleAction);
+  server.on("/s", handleStatus);
+  server.begin();
+  startSpriteWarmup();
+
+  Serial.print("AP IP: "); Serial.println(WiFi.softAPIP());
+}
+
+void loop() {
+  server.handleClient();
+
+  uint32_t ms = millis();
+  float dt = (ms - lastFrameMs) / 1000.0f;
+  lastFrameMs = ms;
+  if (dt > 0.1f) dt = 0.1f;
+
+  // 状态缓慢衰减（鱼不会饿死）
+  static uint32_t lastTick = 0;
+  if (ms - lastTick >= 1000) {
+    float dtS = (ms - lastTick) / 1000.0f;
+    lastTick = ms;
+    st.hunger = max(8.0f, st.hunger - 0.0035f * dtS);
+    st.happy  = max(20.0f, st.happy - 0.0020f * dtS);
+  }
+
+  // BOOT 键：短按投喂；长按(>=1.2s)切换鱼种
+  static bool bootLast = true;
+  static uint32_t bootDownMs = 0;
+  static bool bootHandled = false;
+  bool bootNow = digitalRead(PIN_BOOT);
+  if (bootLast && !bootNow) {
+    bootDownMs = ms;
+    bootHandled = false;
+  } else if (!bootLast && !bootNow && !bootHandled && (ms - bootDownMs) >= 1200) {
+    setSpecies((st.species + 1) % SPECIES_COUNT);
+    bootHandled = true;
+  } else if (!bootLast && bootNow) {
+    if (!bootHandled) { spawnFeed(); }
+    bootHandled = false;
+  }
+  bootLast = bootNow;
+
+  // ---------- 更新 ----------
+  updatePellets(ms, dt);
+  if (st.species == SP_KOI) updateKoi(ms, dt);
+  else if (st.species == SP_BETTA) updateBetta(ms, dt);
+  else updateGoby(ms, dt);
+
+  // ---------- 渲染 ----------
+  uint32_t tA = millis();
+  beginFrameDirty();
+  uint32_t tS0 = millis();
+  drawSurface(ms);
+  drawCaustics(ms);
+  uint32_t tS1 = millis();
+  drawDust(ms);
+  drawBubbles(ms, st.bubbles != 0);
+  uint32_t tS2 = millis();
+
+  float t = ms / 1000.0f;
+  // 沉底颗粒先画（在水底、鱼身之后会被遮住一点更自然）
+  for (int i = 0; i < MAX_PELLETS; i++) {
+    Pellet& p = pellets[i];
+    if (p.on && p.kind == SP_GOBY) drawPelletFx(p.x, p.y, 3.0f, 2, t, i * 3 + 1);
+  }
+
+  if (st.species == SP_KOI) {
+    float gape = gulpActive(kGulpStart, ms) ? gapeFrom(kGulpStart, ms) : 0.0f;
+    float exc = (kExciteStart != 0 && (ms - kExciteStart) < TEASE_MS) ? 1.0f : 0.0f;
+    drawKoiSprite(kx, ky, kdir, kpitch, kClock, gape, exc);
+  } else if (st.species == SP_BETTA) {
+    float gape = gulpActive(bGulpStart, ms) ? gapeFrom(bGulpStart, ms) : 0.0f;
+    // 展鳍示威时缓慢游移 + 轻微俯仰摇摆（低频、小幅度，像悬停时肌肉绷紧的轻颤）
+    float hx = sinf(ms * 0.0026f) * 1.4f * bFlare;
+    float hy = sinf(ms * 0.0019f + 1.0f) * 0.9f * bFlare;
+    float hw = sinf(ms * 0.0033f) * 0.05f * bFlare;
+    drawBettaSprite(bx + hx, by + hy, bdir, bpitch + hw, bClock, bFlare, gape);
+  } else {
+    float gape = gulpActive(gGulpStart, ms) ? gapeFrom(gGulpStart, ms) : 0.0f;
+    float blink = (gBlinkStart != 0 && ms - gBlinkStart < 170) ? 1.0f : 0.0f;
+    drawGobySprite(gx, gy, gdir, gpitch, gClock, gape, blink);
+  }
+
+  uint32_t tS3 = millis();
+  // 浮水颗粒 + 涟漪（画在鱼前，像漂在水面）
+  for (int i = 0; i < MAX_PELLETS; i++) {
+    Pellet& p = pellets[i];
+    if (p.on && p.kind != SP_GOBY) drawPelletFx(p.x, p.y, p.kind == SP_KOI ? 3.2f : 2.2f, p.kind, t, i * 5 + 2);
+  }
+  drawRipples(ms);
+  drawParticles();
+  drawHud(st.species, st.hunger);
+  endFrameDirty();
+
+  // 整屏一次推送 + 固定 25 FPS
+  uint32_t tB = millis();
+  uint32_t tPush0 = millis();
+  static uint32_t aBegin=0, aEnv=0, aFx=0, aFish=0, aTail=0;
+  tft.startWrite();
+  tft.setAddrWindow(0, 0, TFT_W, TFT_H);
+  tft.writePixels(g.buf, (uint32_t)TFT_W * TFT_H, true, true);   // 缓冲已按大端存，直接整块发
+  tft.endWrite();
+  uint32_t tPush1 = millis();
+  aBegin += tS0 - tA; aEnv += tS1 - tS0; aFx += tS2 - tS1; aFish += tS3 - tS2; aTail += tB - tS3;
+  uint32_t used = tPush1 - ms;
+  static uint32_t accPre = 0, accPush = 0, cntUsed = 0, tStat = 0;
+  accPre += tB - tA; accPush += tPush1 - tPush0; cntUsed++;
+  if (ms - tStat >= 5000) {
+    Serial.printf("frame %u = begin %u env %u fx %u fish %u tail %u + push %u (n=%u)\n",
+                  (unsigned)((accPre + accPush) / cntUsed), (unsigned)(aBegin / cntUsed), (unsigned)(aEnv / cntUsed),
+                  (unsigned)(aFx / cntUsed), (unsigned)(aFish / cntUsed), (unsigned)(aTail / cntUsed),
+                  (unsigned)(accPush / cntUsed), (unsigned)cntUsed);
+    accPre = 0; accPush = 0; cntUsed = 0; tStat = ms;
+    aBegin = aEnv = aFx = aFish = aTail = 0;
+  }
+  if (used < FRAME_MS) delay(FRAME_MS - used);
+}

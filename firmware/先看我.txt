@@ -1,0 +1,9 @@
+赛博鱼缸 CyberAquarium · 一键包（免装 Arduino）
+
+1. 双击《赛博鱼缸-从买到玩.html》看完整图文指引（买什么 / 怎么接线 / 怎么烧录 / 怎么玩）。
+2. 按表接好 8 根线，用能传数据的 Type-C 线插板子 COM 口。
+3. 双击《一键烧录.bat》，输入 COM 口号（默认 COM3），等约 1.5 分钟。
+4. 手机 WiFi 连 CyberAquarium，浏览器打开 http://192.168.4.1/ 。
+5. 屏幕水平放置，30×30 mm 分光棱镜约 45° 立在其上，从斜上方找虚像最亮的角度观看。
+
+注意：一键烧录.bat、esptool.exe、cyberaquarium-merged-16MB.bin 必须放在同一文件夹。

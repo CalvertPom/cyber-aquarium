@@ -1,0 +1,62 @@
+name: Build firmware and release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/firmware/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core and Adafruit libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.2.1
+          arduino-cli lib install "Adafruit GFX Library@1.13.0" "Adafruit ST7735 and ST7789 Library@1.12.0" "Adafruit BusIO@1.17.4"
+
+      - name: Build four segments and merged image
+        run: python3 scripts/build.py
+
+      - name: Commit web-installer firmware segments
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/firmware firmware/cyberaquarium-merged-16MB.bin
+          git diff --cached --quiet || git commit -m "chore: update built firmware segments"
+          git push
+
+      - name: Package Windows one-click archive
+        run: |
+          mkdir -p release
+          cp firmware/cyberaquarium-merged-16MB.bin release/
+          cp "firmware/一键烧录.bat" release/
+          cp "firmware/先看我.txt" release/
+          cp docs/firmware/*.bin release/
+          cp docs/firmware/SHA256SUMS release/
+          curl -fsSL https://github.com/espressif/esptool/releases/download/v5.3.0/esptool-v5.3.0-windows-amd64.zip -o esptool.zip
+          unzip -oq esptool.zip -d esptool_tmp
+          find esptool_tmp -name "esptool.exe" -exec cp {} release/esptool.exe \;
+          (cd release && zip -q -r ../cyber-aquarium-firmware.zip .)
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 赛博鱼缸 V1
+          body: |
+            赛博鱼缸（CyberAquarium）ESP32-S3 N16R8 + ST7789 240x240 稳定固件：白蝴蝶鲤 / 泰国斗鱼 / 黄金虾虎三种写实鱼，手机网页投喂、逗它一下与气泡开关。
+
+            - `cyber-aquarium-firmware.zip`：Windows 免 Python 一键包（含 esptool.exe、合并镜像、四段固件、烧录脚本与校验和）
+            - `cyberaquarium-merged-16MB.bin`：工厂合并镜像，esptool 写入 0x0（会清空 NVS 存档）
+          files: |
+            cyber-aquarium-firmware.zip
+            firmware/cyberaquarium-merged-16MB.bin
