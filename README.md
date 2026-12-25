@@ -53,7 +53,7 @@
 3. 烧录后等待启动（首次为当前选择构建精灵约 3–8 秒），手机连接热点 **CyberAquarium**（开放网络，无密码）。
 4. 手机浏览器打开 **http://192.168.4.1/** ，点「投喂 · 浮水鱼粮」看蝴蝶鲤抬头吃食；顶部鱼卡可随时换成其余四种：夜光水母、小丑鱼与珊瑚礁（V1.2 起两者合并为一个选项：珊瑚礁造景 + 一对小丑鱼 + 三只光鳃鱼）；页面下方还有每种鱼的科普小百科。
 
-浏览器烧录需要电脑 Web Serial 支持；iPhone Safari 可用于互动，不用于 USB 烧录。也可下载 Release 中的一键包并按 [FLASHING.md](FLASHING.md) 用 Windows 双击 `一键烧录.bat` 烧录。
+浏览器烧录需要电脑 Web Serial 支持；iPhone Safari 可用于互动，不用于 USB 烧录。也可下载 Release 中的一键包并按 [FLASHING.md](FLASHING.md) 用 Windows 双击 `一键烧录.bat` 烧录。若想用乐鑫官方 **Flash Download Tool 3.9.11** 普通烧录，包内 `firmware/` 提供四段固件（`bootloader.bin` @ `0x0`、`partitions.bin` @ `0x8000`、`boot_app0.bin` @ `0xe000`、`aquarium.bin` @ `0x10000`）或单文件 `cyberaquarium-merged-16MB.bin` @ `0x0`，工具下载镜像与逐步图解见 [从买到玩](docs/从买到玩.html) 第 5 节。
 
 ![棱镜屏幕画面：白蝴蝶鲤在水族箱中巡游](docs/images/screen-scene.png)
 

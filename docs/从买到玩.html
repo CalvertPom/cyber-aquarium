@@ -63,7 +63,7 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65;text-a
 <tr><th>路径</th><th>用途</th></tr>
 <tr><td><b>赛博鱼缸-从买到玩.html</b></td><td>本指引，含接线图、Type-C 避坑图、Flash Download Tool 界面图解</td></tr>
 <tr><td><b>一键烧录.bat</b></td><td><span class="tag a">路线 A</span> Windows 双击运行，自动调用包内 esptool 写入固件（GBK 编码，中文不乱码；任意解压路径都能运行）</td></tr>
-<tr><td><b>esptool.exe</b></td><td>路线 A 用的官方开源烧录程序（v5.3.0 单文件，免 Python）</td></tr>
+<tr><td><b>esptool.exe</b></td><td>路线 A 用的官方开源烧录程序（单文件免 Python，直接调用即可；运行时窗口会显示版本号）</td></tr>
 <tr><td><b>cyberaquarium-merged-16MB.bin</b></td><td>整片合并镜像（16,777,216 字节，含引导 + 分区表 + 程序）。路线 A 自动用它；<span class="tag b">路线 B</span> 也可只烧这一行，地址 <code>0x0</code></td></tr>
 <tr><td><b>firmware/</b></td><td><span class="tag b">路线 B</span> 四段普通烧录固件：<code>bootloader.bin</code>、<code>partitions.bin</code>、<code>boot_app0.bin</code>、<code>aquarium.bin</code>，外加 <code>烧录地址与设置.txt</code>、<code>SHA256SUMS.txt</code></td></tr>
 <tr><td><b>工具下载/</b></td><td>Flash Download Tool 官方与国内镜像、VC++ 运行库、WCH 串口驱动、GitHub Release 的快捷方式与文字说明</td></tr>
