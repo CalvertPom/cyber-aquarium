@@ -1,153 +1,336 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛博鱼缸 CyberAquarium：从买东西到开玩（免装 Arduino 版）</title><style>
-body{max-width:960px;margin:36px auto;padding:0 22px;color:#202020;background:#fff;font:16px/1.8 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
-h1{font-size:31px;line-height:1.35;margin-bottom:8px}
-h2{margin-top:36px;border-top:1px solid #ddd;padding-top:18px;font-size:22px}
-h3{font-size:17px;margin-top:24px}
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛博鱼缸 CyberAquarium：从买到玩（一键烧录 / Flash Download Tool 普通烧录）</title><style>
+body{max-width:980px;margin:36px auto;padding:0 22px 60px;color:#1f2937;background:#fff;font:16px/1.85 system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif}
+h1{font-size:31px;line-height:1.35;margin-bottom:6px;color:#0f2438}
+h2{margin-top:38px;border-top:1px solid #dbe4ec;padding-top:20px;font-size:22px;color:#0f2438}
+h3{margin-top:26px;font-size:17.5px;color:#163a5a}
+h4{font-size:15.5px;margin:18px 0 8px;color:#163a5a}
 p{margin:12px 0}
-table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}
-th,td{border:1px solid #bbb;padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#eaf1f6}
-tr:nth-child(even) td{background:#fafafa}
-code,pre{background:#f1f1f1}code{padding:2px 5px;border-radius:3px}
-pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}
-.note{background:#f2f7fb;border-left:4px solid #1f7a9c;padding:12px 18px;margin:16px 0}
-.warn{background:#fff8ec;border-left:4px solid #d98b2b;padding:12px 18px;margin:16px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid #c3d1dd;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#e8f1f7;color:#12314d}
+tr:nth-child(even) td{background:#fafcfe}
+code,pre{background:#f1f5f9;font-family:"DejaVu Sans Mono",Consolas,"Courier New",monospace}
+code{padding:2px 5px;border-radius:3px;font-size:13.5px}
+pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;border:1px solid #dbe4ec}
+.note{background:#f1f8fc;border-left:4px solid #1f7a9c;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.warn{background:#fff7ec;border-left:4px solid #d98b2b;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.danger{background:#fff1ee;border-left:4px solid #d95330;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.good{background:#f0fbf5;border-left:4px solid #1f9d68;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0}
 li{margin:7px 0}
 a{color:#154886}
-figure{margin:18px 0 6px;text-align:center}
-figure img{max-width:100%;border-radius:12px;border:1px solid #d7dde5;box-shadow:0 6px 24px rgba(15,35,60,.14)}
-figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
+figure{margin:18px 0 8px;text-align:center}
+figure img{max-width:100%;border-radius:12px;border:1px solid #d7dde5;box-shadow:0 6px 24px rgba(15,35,60,.12);background:#f4f8fb}
+figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65;text-align:left}
 .shots{display:flex;gap:16px;align-items:flex-start;margin:16px 0}
 .shots figure{flex:1;margin:0}
+.toc{background:#f7fafc;border:1px solid #dbe4ec;border-radius:10px;padding:12px 18px;margin:18px 0;font-size:14.5px}
+.toc a{margin-right:14px;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12.5px;font-weight:700;margin-right:6px;vertical-align:1px}
+.tag.a{background:#e3f4ec;color:#146c43}.tag.b{background:#e8f0fb;color:#1d4f91}
 @media(max-width:720px){.shots{flex-direction:column}}
-@media print{body{margin:0;max-width:none}h2{break-after:avoid}table,.note,.warn{break-inside:avoid}a{color:inherit}}
-</style><main>
+@media print{body{margin:0;max-width:none;font-size:12.5px}h2{break-after:avoid}table,.note,.warn,.danger,.good,figure{break-inside:avoid}a{color:inherit}.toc{display:none}}
+</style>
 
-<h1>赛博鱼缸 CyberAquarium：从买东西到开玩</h1>
-<p><b>免装 Arduino、免装库、免编译。</b>把压缩包解压到电脑，双击 <code>一键烧录.bat</code>，约 1.5 分钟把固件写进板子，接上分光棱镜，手机连热点就能喂鱼、逗鱼、换鱼。全程只需要一台 Windows 电脑和一根能传数据的 Type-C 线。</p>
-<p class="note">本版固件采用<b>整帧内存缓冲 + 40MHz 一次整屏推送 + 固定 25 FPS</b>，画面稳定顺滑，不会逐帧闪烁。缸里有<b>六种可随时切换的选择，分属三套海底主题</b>：淡水水景里的<b>白蝴蝶鲤</b>（白身长鳍，在整缸水景里缓慢巡游，浮水鱼粮撒在水面，它会抬头到水面一口口吞下；逗它会沿轨道兴奋摆尾巡游并吐泡泡）、<b>泰国斗鱼</b>（蓝底红边半月大尾，在整缸里巡游，浮在水面吃颗粒，吃饱或被逗会张开大尾鳍示威，还会浮到水面换气）、<b>黄金虾虎</b>（黄身冰蓝斑点，底栖，用胸鳍支在沙上歇息、低头拱沙，沉底虾粮落沙后连蹦带跑一口吞掉；逗它连跳两下扬细沙）；深暗海底里的<b>夜光水母</b>（青蓝紫发光，在整片深海漂流，伞盖一收一放喷水推进、触手飘动，浮游生物撒下后用伞盖滤食；逗它脉动加快、荧光大盛）；珊瑚礁里的<b>小丑鱼与珊瑚礁</b>（海葵与软珊瑚在缸底随流摇曳，一对小丑鱼结伴全缸巡游，三只蓝绿光鳃鱼成大圈绕礁环游；薄片撒在水面，两条小丑鱼轮流游上去抢，逗它一起躲回海葵触手里、光鳃鱼同时收拢绕礁快游）；珊瑚礁里还有<b>叶羊海蛞蝓</b>（即「叶羊/小绵羊海蛞蝓」的小型裸鳃类，绿色身体、背部长满小绿叶状露鳃、头顶两根紫蓝羊角嗅角，平时贴礁缓缓爬行、偶尔离底游遍全缸，绿藻片沉底后爬过去刮食；逗它会受惊离底、背着露鳃快速游遍整缸）。除<b>黄金虾虎</b>贴底栖息外，其余鱼种都在整幅画面内漫游；手机网页还为每种鱼准备了<b>品种小百科</b>（分类、学名、生境、体型、食性与真实小知识）。本版投喂与逗它一下还加了水花涟漪、粒子与屏幕右上角闪烁的互动提示标记，动作幅度也全面加大。</p>
+<h1>赛博鱼缸 CyberAquarium：从买到玩</h1>
+<p>版本：V1.5.1 · 适用于 <b>ESP32-S3 N16R8（16MB Flash + 8MB PSRAM）+ 1.54 英寸 ST7789 240×240 SPI 屏</b>。本指引与全部图片都在本地，双击即可离线阅读，也可用浏览器「打印 → 另存为 PDF」。</p>
 
-<h2>游戏界面</h2>
-<figure>
-  <img src="images/ui-overview.png" alt="赛博鱼缸游戏界面：左侧为棱镜屏幕里的水族箱，右侧为手机网页控制台">
-  <figcaption>左：棱镜里的屏幕画面（240×240 固件画面 2× 放大，图示为珊瑚礁主题：叶羊海蛞蝓背着绿叶般的露鳃爬过礁丛；除虾虎贴底外其余鱼种都能全缸漫游）。右：手机网页控制台（实际界面截图，六张鱼卡三列两行，含品种科普小百科）。</figcaption>
-</figure>
-<figure>
-  <img src="images/species.png" alt="六种选择：白蝴蝶鲤、泰国斗鱼、黄金虾虎、夜光水母、小丑鱼与珊瑚礁、叶羊海蛞蝓">
-  <figcaption>六种选择 · 三套海底主题（淡水、深海、珊瑚礁），各按真实习性行动，场景、饲料与动作跟着换：浮水鱼粮、斗鱼颗粒、沉底虾粮、浮游生物、浮水薄片、绿藻片。</figcaption>
-</figure>
-<div class="shots">
-  <figure><img src="images/screen-scene.png" alt="棱镜屏幕画面"><figcaption><b>棱镜屏幕画面</b>：写实淡水水景背景（水面波光、水下焦散、砂石与水草），白蝴蝶鲤游在中上层，左上角是物种色点 + 饱食条。换到水母或小丑鱼与珊瑚礁时会切换成深海、珊瑚礁主题。</figcaption></figure>
-  <figure><img src="images/web-ui.png" alt="手机网页控制台"><figcaption><b>手机网页控制台</b>：顶部六张鱼卡（三列两行）切换选择，中间是与板端同一帧的画面，习性文案下方是品种科普小百科，再往下是投喂 / 逗它一下 / 气泡开关，并实时显示饱食度与心情。图示为选中的「叶羊海蛞蝓」。</figcaption></figure>
+<div class="note">
+<b>两条烧录路线，任选一条，效果完全一样：</b><br>
+<span class="tag a">路线 A</span> <b>双击 一键烧录.bat</b>：最省事，包内自带 esptool.exe 和合并镜像，不用装任何东西，约 1.5 分钟。<br>
+<span class="tag b">路线 B</span> <b>用乐鑫官方 Flash Download Tool 3.9.11 普通烧录</b>：想用官方图形工具、或更新固件但保留存档时用，见 <a href="#flash">第 5 节</a>。工具要自己下载一次（官方 + 国内镜像地址都给了）。<br>
+<b>两条路线用的是同一份固件</b>（同一个 <code>cyberaquarium-merged-16MB.bin</code> 或同一组四段 bin），不用两个都烧。
 </div>
 
-<h2>0. 这个包里有什么</h2>
-<table><tr><th>文件</th><th>用途</th></tr>
-<tr><td><code>赛博鱼缸-从买到玩.html</code></td><td>本指引，双击阅读，可打印成 PDF</td></tr>
-<tr><td><code>界面图/</code></td><td>指引中引用的游戏界面截图与画面示意（界面总览、六种选择、屏幕画面、手机控制台）</td></tr>
-<tr><td><code>一键烧录.bat</code></td><td>Windows 双击运行，自动调用烧录工具写入固件</td></tr>
-<tr><td><code>esptool.exe</code></td><td>官方烧录程序单文件，免安装、免 Python，脚本会自动调用</td></tr>
-<tr><td><code>cyberaquarium-merged-16MB.bin</code></td><td>已编译好的完整固件镜像（含启动程序、分区表、鱼缸程序），烧录地址 <code>0x0</code></td></tr>
-<tr><td><code>源码/</code></td><td>可选。以后想自己改热点名、鱼的大小或动作时才需要，含全部源码与三个离线库</td></tr>
+<div class="danger">
+<b>先记住我踩过的最大的坑：Type-C 线分「传数据版」和「普通充电版」。</b>充电线插上后板子灯会亮，但电脑永远认不到 COM 口，怎么装驱动、怎么按 BOOT 都没用 —— <b>灯亮 ≠ 能烧录</b>。买线/找线时先看 <a href="#typec">1.2 的图示</a>，至少准备一根明确标注「支持数据传输 / USB 2.0」的线。
+</div>
+
+<div class="toc">
+<b>快速目录：</b>
+<a href="#bag">0 包里有什么</a>
+<a href="#buy">1 买什么</a>
+<a href="#wire">2 接线</a>
+<a href="#com">3 找 COM 口</a>
+<a href="#oneshot">4 一键烧录</a>
+<a href="#flash">5 Flash Tool 普通烧录</a>
+<a href="#play">6 装棱镜与开始玩</a>
+<a href="#fish">7 六种鱼对照</a>
+<a href="#trouble">8 故障速查</a>
+</div>
+
+<h2 id="bag">0. 这个包里有什么</h2>
+<table>
+<tr><th>路径</th><th>用途</th></tr>
+<tr><td><b>赛博鱼缸-从买到玩.html</b></td><td>本指引，含接线图、Type-C 避坑图、Flash Download Tool 界面图解</td></tr>
+<tr><td><b>一键烧录.bat</b></td><td><span class="tag a">路线 A</span> Windows 双击运行，自动调用包内 esptool 写入固件（GBK 编码，中文不乱码；任意解压路径都能运行）</td></tr>
+<tr><td><b>esptool.exe</b></td><td>路线 A 用的官方开源烧录程序（v5.3.0 单文件，免 Python）</td></tr>
+<tr><td><b>cyberaquarium-merged-16MB.bin</b></td><td>整片合并镜像（16,777,216 字节，含引导 + 分区表 + 程序）。路线 A 自动用它；<span class="tag b">路线 B</span> 也可只烧这一行，地址 <code>0x0</code></td></tr>
+<tr><td><b>firmware/</b></td><td><span class="tag b">路线 B</span> 四段普通烧录固件：<code>bootloader.bin</code>、<code>partitions.bin</code>、<code>boot_app0.bin</code>、<code>aquarium.bin</code>，外加 <code>烧录地址与设置.txt</code>、<code>SHA256SUMS.txt</code></td></tr>
+<tr><td><b>工具下载/</b></td><td>Flash Download Tool 官方与国内镜像、VC++ 运行库、WCH 串口驱动、GitHub Release 的快捷方式与文字说明</td></tr>
+<tr><td><b>界面图/</b></td><td>本指引引用的截图与接线/操作示意图（<code>wiring.svg</code>、<code>dupont-howto.svg</code>、<code>typec-cable.svg</code>、<code>flash-tool.svg</code>、<code>prism.svg</code> 等）</td></tr>
+<tr><td><b>源码/</b></td><td>可选。以后想自己改鱼、改动作、改热点名才用，含完整 Arduino 源码、离线库与 README。正常烧录和玩完全不需要打开</td></tr>
 </table>
-<p class="warn"><b>解压要求：</b>右键压缩包选「全部解压到…」，解压到<strong>任意文件夹</strong>都行（桌面 / C 盘 / D 盘 / 含中文或空格的路径都可以），只要保持 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberaquarium-merged-16MB.bin</code> 三个文件在同一层，然后双击解压出来的 <code>一键烧录.bat</code> 即可。不要直接在压缩包里双击，也不要把 bat 单独拖出来运行。</p>
+<p class="warn"><b>解压要求：</b>右键压缩包选「全部解压到…」，解压到<b>任意文件夹</b>都行（桌面 / C 盘 / D 盘 / 含中文或空格的路径都可以）。不要直接在压缩包里双击；不要把 <code>一键烧录.bat</code> 单独拖出来。保持 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberaquarium-merged-16MB.bin</code> 在同一层即可（正常全部解压就满足）。</p>
 
-<h2>1. 买东西（照单买，别买错）</h2>
-<table><tr><th>材料</th><th>数量</th><th>必须满足的规格</th><th>买错会怎样</th></tr>
-<tr><td>ESP32-S3 N16R8 开发板</td><td>1</td><td><b>16MB Flash + 8MB PSRAM</b>，模组金属罩丝印 <code>ESP32-S3-N16R8</code>；<b>排针已焊好</b>，有 BOOT/RST 键与双 Type-C 口（摄像头板即可）</td><td>ESP8266 内存不够跑不动；未焊排针需要自己焊接；N8R2 / N4 等容量不够（鱼缸固件约 2.54MB，六种选择与造景的相位精灵还要占用数 MB PSRAM）</td></tr>
-<tr><td>1.54 英寸 ST7789 SPI 屏</td><td>1</td><td>240×240，<b>8 针已焊排针</b>，丝印 <code>GND VCC SCL SDA RES DC CS BLK</code>，支持 3.3V</td><td>「排针自行焊接」需电烙铁；10P 排线屏不能直接插杜邦线；2.8 寸/ILI9341 屏引脚与分辨率不匹配</td></tr>
-<tr><td>母对母杜邦线</td><td>8 根</td><td>母头对母头，10cm 左右，两端孔位完好（40 条装需逐根拆开）</td><td>公对母或单排连体无法直插两块板子的公排针</td></tr>
-<tr><td>Type-C 数据线</td><td>1</td><td><b>必须是「传数据版」，不是「普通充电版」</b>：插手机会弹「传输文件 / 允许访问设备」，线身或包装标注 <code>USB 2.0</code> / <code>Data</code> / <code>480Mbps</code>；插板子标 <code>COM</code> 的接口</td><td><b>普通充电版内部只有供电线芯，板子灯会亮，但电脑完全认不到 COM 口，永远烧不进固件</b></td></tr>
-<tr><td>30×30 mm 分光棱镜</td><td>1</td><td>半透半反 5:5，配 1.54 寸屏，45° 斜置在屏幕上方</td><td>没有棱镜只是块普通小屏，没有悬浮伪全息效果</td></tr>
-<tr><td>底座 / 支架（可选）</td><td>1</td><td>能固定棱镜 45° 角与屏幕即可，也可用纸盒/亚克力自行搭</td><td>手持棱镜角度会变，虚像不稳</td></tr>
+<h2 id="buy">1. 买东西（照单买，别买错）</h2>
+<p>全套只需要下表 5 样 + 一台 Windows 电脑 + 一部手机。不需要电烙铁、不需要面包板（母对母杜邦线直连）、不需要扬声器/麦克风/SD 卡。</p>
+<table>
+<tr><th>材料</th><th>数量</th><th>必须满足的规格</th><th>买错会怎样</th></tr>
+<tr><td><b>ESP32-S3 N16R8 开发板</b></td><td>1</td><td><b>16MB Flash + 8MB OPI PSRAM</b>，模组金属罩丝印 <code>ESP32-S3-N16R8</code>；<b>排针已焊好</b>，带 BOOT / RST 键和双 Type-C 口（一个标 COM、一个标 USB）</td><td>ESP8266 / ESP32-C3 / N8R2 / N4 内存或 Flash 不够，跑不动或刷不进；排针未焊要自己焊；单 Type-C 口也能用，但认准标 COM 的 UART 口最省事</td></tr>
+<tr><td><b>1.54 英寸 ST7789 SPI 屏</b></td><td>1</td><td><b>240×240、8 针、排针已焊</b>，丝印为 <code>GND VCC SCL SDA RES DC CS BLK</code>（BL/BLK/LED 都是背光）；支持 3.3V 供电与逻辑</td><td>0.96 寸 SSD1306 OLED 是单色且分辨率不对；10P FPC 排线屏不能直插杜邦线；ILI9341 / 2.8 寸引脚与分辨率不匹配</td></tr>
+<tr><td><b>母对母杜邦线</b></td><td>8 根</td><td><b>两端都是母头（孔）</b>，10–20cm，插孔不松；40 条装回来自己拆 8 根</td><td>公对母 / 公对公插不进两块板子的公排针；劣质线插不紧会花屏、断线</td></tr>
+<tr><td><b>Type-C 数据线</b></td><td>1</td><td><b>能传数据的版本</b>，不是普通充电线：线身或包装标注 <code>USB 2.0</code> / <code>Data</code> / <code>480Mbps</code>，或原装手机数据线 / 移动硬盘线</td><td><b>重点坑：</b>普通充电线内部只有电源芯，板子灯会亮，但电脑认不到 COM 口，永远烧不进固件（详见 1.2）</td></tr>
+<tr><td><b>30×30 mm 分光棱镜</b></td><td>1</td><td>半透半反 5:5，配 1.54 寸屏，约 45° 斜置在屏幕上方</td><td>没有棱镜就只是一块普通小屏，看不到悬浮虚像；尺寸偏差太大的棱镜成像会偏小/偏暗</td></tr>
+<tr><td>底座 / 支架（可选）</td><td>1</td><td>能固定棱镜 45° 与屏幕即可；也可用纸盒、亚克力、乐高自己搭</td><td>手持棱镜角度会变，虚像不稳定</td></tr>
 </table>
-<p class="warn"><b>重点强调：Type-C 线分「传数据版」和「普通充电版」，外观几乎一模一样。</b><br>普通充电版只接电源两根线，<b>能给板子供电（灯亮），但不能与电脑通信，设备管理器里永远不会出现 COM 口，导致无法烧录</b>。辨别方法：① 插手机时是否弹出「传输文件 / MTP」或「允许访问设备」；② 包装或线身是否写明 <code>USB 2.0</code> / <code>Data</code> / <code>480Mbps</code>，只标 <code>60W</code> / <code>快充</code> 而不提数据的往往是充电线；③ 最终以第 3.1 节「插拔前后对比找端口」为准——<b>只要插拔前后端口列表毫无变化，第一优先换线，不要急着重装驱动</b>。建议直接买明确标注「支持数据传输」的 Type-C 线。</p>
+<p><b>搜索关键词参考：</b>「ESP32-S3 N16R8 开发板 双Type-C 已焊排针」「1.54寸 ST7789 240x240 8针 SPI 模块 已焊排针」「母对母杜邦线 10cm」「30x30 分光棱镜 半透半反 5:5」。下单前把规格和引脚表发给商家确认，不要只说「买块 OLED」。</p>
 
-<p><b>到货先验三处：</b>① 板子金属罩丝印是否为 <code>N16R8</code>；② 屏幕 8 根公针是否已焊、不歪斜；③ 杜邦线母头是否插得紧。屏幕与板子都是公排针，靠母对母线直插，<b>全程不需要电烙铁</b>。</p>
+<h3>1.1 到货先验三处</h3>
+<ol>
+<li><b>板子金属罩丝印</b>必须是 <code>ESP32-S3-N16R8</code>（不是 N8R2、N4、ESP32、S3 的其它容量版本）。</li>
+<li><b>屏幕</b>是 1.54 寸、8 根公针已焊好且不歪；背面或正面能看清 8 个脚的丝印。</li>
+<li><b>杜邦线</b>母头插上去紧实不晃；<b>Type-C 线</b>按 1.2 的方法插手机/电脑确认能传数据。</li>
+</ol>
 
-<h2>2. 断电接线（8 根线，按丝印插）</h2>
-<p><b>接线前先拔掉 USB 线。</b>按屏幕排针旁的丝印找孔，不要按杜邦线颜色猜；一个板子孔只插一根线。</p>
-<table><tr><th>屏幕针脚</th><th>接到 ESP32-S3</th><th>说明</th></tr>
-<tr><td>GND</td><td>GND</td><td>接地，必须接实</td></tr>
-<tr><td>VCC</td><td>3V3</td><td><b>绝对不能接 5V</b></td></tr>
-<tr><td>BLK（背光）</td><td>3V3</td><td>可与 VCC 共用同一个 3V3 孔旁的另一个 3V3 孔，常亮</td></tr>
-<tr><td>SCL / SCK</td><td>GPIO12</td><td>时钟</td></tr>
-<tr><td>SDA / MOSI</td><td>GPIO11</td><td>数据；屏幕上的 SDA/SCL 是 SPI 标识，不是 I²C</td></tr>
+<h3 id="typec">1.2 重点坑：Type-C「传数据版」vs「普通充电版」</h3>
+<figure>
+<img src="images/typec-cable.svg" alt="Type-C 数据线与普通充电线的区别示意图：数据线有红黑绿白四根线芯，能识别 COM 口；充电线只有红黑两根线芯，灯亮但电脑认不到端口">
+<figcaption>图 1：两根线外观几乎一样，区别在内部有没有数据线芯。普通充电线只能供电，不能烧录。</figcaption>
+</figure>
+<div class="danger">
+<b>为什么它最容易坑：</b>普通充电线只接了红（VBUS）和黑（GND）两根线，所以板子能正常亮灯、屏幕甚至可能闪一下，但电脑端不会出现任何串口设备。设备管理器里「端口 (COM 和 LPT)」插拔前后毫无变化时，<b>九成是线的问题</b>，别先怀疑板子或驱动。
+</div>
+<h4>30 秒判断法</h4>
+<ol>
+<li><b>插手机试：</b>用这根线连手机和电脑，手机应该弹出「传输文件 / 允许访问设备 / MTP」。只显示「充电」或没反应 → 基本是充电线。</li>
+<li><b>看包装/线身：</b>写有 <code>USB 2.0</code>、<code>Data</code>、<code>480Mbps</code> 的才稳；只标 <code>60W</code> / <code>100W</code> / <code>快充</code> 而完全不提数据的，往往是充电线。</li>
+<li><b>最准：插拔对比设备管理器</b>（见第 3 节）。插上后新增了「USB 串行设备 (COMx)」才对；列表没变化 → 先换线。</li>
+</ol>
+<p><b>建议：</b>直接买明确标注「支持数据传输」的 Type-C 线，多备一根。找线时优先用手机原装数据线、移动硬盘线、带数据传输的充电线；<b>不要用</b>充电头附带的赠品线、只剩充电功能的旧线。</p>
+<p><b>插哪个口：</b>板子有两个 Type-C 时，插标 <b>COM</b> 的那个（UART 转串口，供烧录用）。标 <b>USB</b> 的是 ESP32-S3 原生 USB 口，多数情况下没有串口输出，本包烧录流程不用它。</p>
+
+<h2 id="wire">2. 断电接线（8 根线，按丝印插）</h2>
+<p><b>接线前先拔掉 USB 线，板子不通电。</b>按屏幕排针旁的丝印找孔，不要按杜邦线颜色猜；一个板子孔只插一根线（3V3 有两个针，VCC 和 BLK 各占一个）。</p>
+<figure>
+<img src="images/wiring.svg" alt="赛博鱼缸接线图：屏幕 GND 接开发板 GND、VCC 接 3V3 第 1 个、SCL/SCK 接 GPIO12、SDA/MOSI 接 GPIO11、RES/RST 接 GPIO8、DC 接 GPIO9、CS 接 GPIO10、BLK 接 3V3 第 2 个">
+<figcaption>图 2：8 根母对母杜邦线接法。线色只是示意，实物以两端丝印为准。</figcaption>
+</figure>
+<table>
+<tr><th>屏幕排针丝印</th><th>接到 ESP32-S3 丝印</th><th>说明</th></tr>
+<tr><td>GND</td><td>GND</td><td>接地，必须插实</td></tr>
+<tr><td>VCC</td><td>3V3（第 1 个）</td><td><b>绝对不能接 5V</b>（本屏按 3.3V 供电）</td></tr>
+<tr><td>SCL / SCK</td><td>GPIO12</td><td>SPI 时钟（屏幕上的 SCL 不是 I²C 的 SCL）</td></tr>
+<tr><td>SDA / MOSI</td><td>GPIO11</td><td>SPI 数据（屏幕上的 SDA 不是 I²C 的 SDA）</td></tr>
 <tr><td>RES / RST</td><td>GPIO8</td><td>复位</td></tr>
-<tr><td>DC</td><td>GPIO9</td><td>数据/命令选择</td></tr>
+<tr><td>DC</td><td>GPIO9</td><td>数据 / 命令选择</td></tr>
 <tr><td>CS</td><td>GPIO10</td><td>片选</td></tr>
+<tr><td>BLK / BL / LED</td><td>3V3（第 2 个）</td><td>背光，接 3V3 常亮；不要和 VCC 硬挤同一个孔</td></tr>
 </table>
-<p class="note">插不紧时，捏住杜邦线<b>金属母头外的黑色胶壳</b>垂直按到底，不要只捏塑料线皮硬推；若仍松脱，换质量更好的镀金母对母线，或用尖嘴钳轻夹胶壳两侧。上电前再复核一遍 VCC 是否在 3V3。</p>
 
-<h2>3. 安装固件（一键烧录，约 1.5 分钟）</h2>
-<h3>3.1 找端口：先确认电脑认到板子</h3>
-<p class="warn"><b>这一步是烧录的前提，不能跳过。</b>必须拿到真实的 <code>COMx</code> 端口号才能烧录；<b>若插拔前后设备列表毫无变化，九成是用了「普通充电版」Type-C 线，先换「传数据版」线</b>。</p>
+<h3>2.1 杜邦线怎么插（图示）</h3>
+<figure>
+<img src="images/dupont-howto.svg" alt="杜邦线插法三步示意图：对准公针孔位、捏住黑色胶壳垂直按到底、轻拉线身检查；以及捏线皮硬推、斜着捅、只插一半等错误示范">
+<figcaption>图 3：正确插法是捏住母头黑色胶壳、垂直按到底；不要捏线皮硬推，也不要斜着捅。</figcaption>
+</figure>
+<ul>
+<li><b>捏胶壳，不是捏线：</b>手指捏住母头黑色塑料壳两侧，对准公针垂直往下按到底，会有「咔」一下的到位感，胶壳离排针座只剩约 1mm 缝。</li>
+<li><b>插完轻拉检查：</b>轻拉线身不脱出；公针不歪、胶壳不歪。松了就换一根，或用尖嘴钳<b>轻轻</b>夹一下母头胶壳两侧增加夹紧力。</li>
+<li><b>先断电再插拔：</b>不要带电插拔排针，容易瞬间接错/短路。</li>
+<li><b>插好后先别通电：</b>照接线图逐根复核，尤其确认 VCC/BLK 在 3V3 而不是 5V、GND 接实。</li>
+</ul>
+<div class="warn"><b>屏幕排针的物理顺序不固定：</b>不同批次模块可能是 GND 在前也可能是 VCC 在前，必须看排针旁的丝印文字，不要照抄别人的「第 1 根到第 8 根」。同理，开发板两侧排针的 3V3、GND 位置也以你手上板子的丝印为准。</div>
 
-<p><b>方法一：设备管理器（最直观）</b></p>
-<table><tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
+<h2 id="com">3. 烧录前：先让电脑认出 COM 口</h2>
+<p>这是两条烧录路线共同的前提，不能跳过。必须拿到真实的 <code>COMx</code> 端口号。</p>
+<h3>3.1 方法一：设备管理器（最直观）</h3>
+<table>
+<tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
 <tr><td>1</td><td>用<b>传数据版</b> Type-C 线连接电脑 USB 口与板子标 <code>COM</code> 的接口（两个口都有就插 COM 那个）</td><td>板子电源灯亮</td></tr>
-<tr><td>2</td><td>右键「此电脑 → 管理 → 设备管理器」，展开「端口 (COM 和 LPT)」</td><td>出现 <code>USB 串行设备 (COMx)</code> 或 <code>USB-SERIAL CH340 (COMx)</code>；记下数字，如 COM3</td></tr>
+<tr><td>2</td><td>右键「此电脑 → 管理 → 设备管理器」，展开「端口 (COM 和 LPT)」</td><td>出现 <code>USB 串行设备 (COMx)</code> 或 <code>USB-SERIAL CH340/CH343 (COMx)</code>；记下数字，例如 COM3</td></tr>
+<tr><td>3</td><td>如果设备上有黄色感叹号：右键 → 更新驱动 → 自动搜索；仍不行就装 WCH 串口驱动（链接见 5.1）</td><td>感叹号消失，端口出现</td></tr>
 </table>
-
-<p><b>方法二：命令行插拔前后对比（最准确，可确认驱动与端口）</b></p>
-<table><tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
-<tr><td>1</td><td>板子<b>先不插 USB</b>，按 <code>Win + R</code> 输入 <code>cmd</code> 回车，在黑色命令行窗口执行：<br><code>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\before.txt"</code></td><td>桌面生成 <code>before.txt</code></td></tr>
-<tr><td>2</td><td>插上板子标 <code>COM</code> 的 Type-C 口与电脑 USB，再执行：<br><code>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\after.txt"</code></td><td>桌面生成 <code>after.txt</code></td></tr>
-<tr><td>3</td><td>执行 <code>fc "%USERPROFILE%\Desktop\before.txt" "%USERPROFILE%\Desktop\after.txt"</code> 对比两份记录</td><td>新增内容中出现 <code>USB 串行设备 (COMx)</code>、<code>类: Ports</code>、<code>状态: 已启动</code>，设备 ID 含 <code>USB\VID_1A86&amp;PID_55D3</code>。<b>这个 COMx 就是 3.2 节要填的端口号</b></td></tr>
-</table>
-<pre>新增内容示例（以实机为例，COM3 即端口）：
-实例 ID:    USB\VID_1A86&amp;PID_55D3...（后接序列号）
+<h3>3.2 方法二：插拔前后对比（最准确）</h3>
+<p>板子<b>先不插</b> USB，按 <code>Win + R</code> 输入 <code>cmd</code> 回车，在黑色命令行窗口依次执行：</p>
+<pre>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\before.txt"</pre>
+<p>插上板子标 <code>COM</code> 的 Type-C 口与电脑 USB，再执行：</p>
+<pre>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\after.txt"
+fc "%USERPROFILE%\Desktop\before.txt" "%USERPROFILE%\Desktop\after.txt"</pre>
+<p>对比结果里新增的内容应出现类似：</p>
+<pre>实例 ID:    USB\VID_1A86&amp;PID_55D3...（后接序列号）
 设备描述:   USB 串行设备 (COM3)
 类:         Ports
 状态:       已启动</pre>
-<p class="note"><b>对比结果解读：</b>① <b>完全没有新增设备</b> → 优先换「传数据版」Type-C 线，再换电脑机箱后置 USB 口；② 新增了设备但不是 <code>Ports / USB 串行设备</code>（例如显示原生 USB 设备）→ 说明插在了标 <code>USB</code> 的接口，改插标 <code>COM</code> 的接口；③ 找到 COMx 后，烧录时关闭其他串口监视器或烧录工具，避免端口被占用。</p>
-
-<h3>3.2 Windows 一键烧录</h3>
-<table><tr><th>步骤</th><th>操作</th><th>完成标志 / 出错处理</th></tr>
-<tr><td>1</td><td>解压本包，打开解压后的文件夹，确认 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberaquarium-merged-16MB.bin</code> 在同一层</td><td>三个文件都在</td></tr>
-<tr><td>2</td><td>双击 <code>一键烧录.bat</code>，按提示输入 COM 口号（例如 <code>COM3</code>），直接回车则默认 COM3</td><td>窗口开始显示进度百分比</td></tr>
-<tr><td>3</td><td>等待约 1.5 分钟。若长时间停在 <code>Connecting.....</code>，<b>按住板子 BOOT 键不放</b>，看到开始传输后松手</td><td>出现 <code>Hash of data verified</code> 与「烧录完成！」</td></tr>
-<tr><td>4</td><td>观察屏幕：开机黑屏约 3–8 秒构建当前鱼种的精灵，随后出现写实水景与上次选中的选择（或水母 / 小丑鱼与珊瑚礁场景），画面稳定不闪烁</td><td>全新空板、烧过其他固件的板子都适用，无需先擦除或装引导程序</td></tr>
+<table>
+<tr><th>对比结果</th><th>说明与处理</th></tr>
+<tr><td>完全没有新增设备</td><td><b>优先换「传数据版」Type-C 线</b>；再换电脑机箱后置 USB 口；确认插的是板子标 <code>COM</code> 的口</td></tr>
+<tr><td>新增了，但不是 Ports / 串行设备（例如显示 USB 设备 / JTAG）</td><td>插到了标 <code>USB</code> 的口，改插标 <code>COM</code> 的口</td></tr>
+<tr><td>出现 <code>USB 串行设备 (COMx)</code>，类为 Ports</td><td>成功。这个 COMx 就是烧录时要填/要选的端口号</td></tr>
+<tr><td>端口被占用 / 打开失败</td><td>关闭其他串口监视器、另一个烧录工具、串口助手，再重试</td></tr>
 </table>
-<p><b>没有 Windows 电脑怎么办？</b>可用 Chrome / Edge 打开官方网页烧录器 <code>https://esptool.github.io/esptool-js/</code>，连接板子后选择本包的 <code>cyberaquarium-merged-16MB.bin</code>，烧录地址填 <code>0x0</code>、波特率 <code>115200</code>，点 Program。若网页打不开，借一台 Windows 电脑双击 bat 最省事。</p>
 
-<h2>4. 开始玩（手机网页互动）</h2>
-<table><tr><th>步骤</th><th>操作</th><th>说明</th></tr>
+<h2 id="oneshot">4. <span class="tag a">路线 A</span> 一键烧录（约 1.5 分钟）</h2>
+<p>适合第一次烧录、新板、或者不介意清空存档的情况。</p>
+<table>
+<tr><th>步骤</th><th>操作</th><th>完成标志 / 出错处理</th></tr>
+<tr><td>1</td><td>解压本包，打开解压后的文件夹，确认 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberaquarium-merged-16MB.bin</code> 在同一层</td><td>三个文件都在</td></tr>
+<tr><td>2</td><td>双击 <code>一键烧录.bat</code>，按提示输入 COM 口号（例如 <code>COM3</code>），直接回车默认 COM3</td><td>黑色窗口开始显示进度百分比</td></tr>
+<tr><td>3</td><td>等待约 1.5 分钟。若长时间停在 <code>Connecting.....</code>：<b>按住板子 BOOT 键不放，点一下 RST 再松开 RST，约 1 秒后松开 BOOT</b></td><td>出现 <code>Hash of data verified</code> 与「烧录完成！」</td></tr>
+<tr><td>4</td><td>短按一次 RST（或拔掉 USB 等 5 秒重插）</td><td>屏幕黑屏约 3–8 秒（正在构建鱼的精灵），随后出现水景和鱼</td></tr>
+</table>
+<div class="note">包里已经带好 GBK 编码的 <code>一键烧录.bat</code> 和 esptool.exe，解压到任意路径（含中文、空格、C 盘/D 盘）都能直接运行，不用装 Python、Arduino 或驱动包。脚本只写 <code>cyberaquarium-merged-16MB.bin</code> 到 <code>0x0</code>，<b>会清空原有存档/设置</b>（恢复默认鱼种与饱食度）。</div>
+
+<h2 id="flash">5. <span class="tag b">路线 B</span> 用 Flash Download Tool 3.9.11 普通烧录</h2>
+<p>这是乐鑫（Espressif）官方的 Windows 图形烧录工具。它不一定要打勾式安装：下载的是 ZIP 压缩包，解压出来双击 exe 就能用，属于免安装绿色工具。</p>
+
+<h3>5.1 怎么下载 / 安装 Flash Download Tool 3.9.11</h3>
+<p><b>官方原包（zip 约 24.7 MB，解压后就是 <code>flash_download_tool_3.9.11.exe</code>）：</b></p>
+<table>
+<tr><th>来源</th><th>地址</th><th>说明</th></tr>
+<tr><td><b>乐鑫官方直链（海外）</b></td><td><a href="https://dl.espressif.com/public/flash_download_tool.zip">https://dl.espressif.com/public/flash_download_tool.zip</a></td><td>官方 CDN，ZIP 大小 25,943,693 字节，解压即 3.9.11</td></tr>
+<tr><td><b>乐鑫国内镜像</b></td><td><a href="https://dl.espressif.cn/public/flash_download_tool.zip">https://dl.espressif.cn/public/flash_download_tool.zip</a></td><td>与上面同一个文件（实测同大小），国内下载通常更快</td></tr>
+<tr><td>官方下载页（浏览器打开）</td><td><a href="https://www.espressif.com.cn/zh-hans/support/download/other-tools">https://www.espressif.com.cn/zh-hans/support/download/other-tools</a></td><td>若上述直链更新，在此页搜「Flash Download Tool」下载最新版；界面可能随版本微调</td></tr>
+</table>
+<p><b>安装步骤（30 秒）：</b></p>
+<ol>
+<li>下载得到 <code>flash_download_tool.zip</code>，右键「全部解压到…」，建议解压到纯英文路径，例如 <code>D:\flash_download_tool</code>（避免个别老版本对中文路径兼容不好）。</li>
+<li>打开解压后的 <code>flash_download_tool</code> 文件夹，双击 <code>flash_download_tool_3.9.11.exe</code>。</li>
+<li>若 Windows 弹出「Windows 已保护你的电脑 / SmartScreen」，点「更多信息 → 仍要运行」。这是新下载未签名 exe 的常见提示。</li>
+<li>如果双击后提示缺少 <code>VCRUNTIME140.dll</code>、<code>MSVCP140.dll</code> 或 <code>api-ms-win-crt-*.dll</code>，先装微软 VC++ 2015–2022 运行库（见下表）。</li>
+</ol>
+<h4>使用 Flash Download Tool 还需要准备什么？</h4>
+<table>
+<tr><th>需要的东西</th><th>什么时候需要</th><th>下载地址（官方 / 镜像）</th></tr>
+<tr><td><b>VC++ 2015–2022 运行库（x86）</b></td><td>双击工具报缺少 VCRUNTIME140.dll / MSVCP140.dll 时。<b>本工具是 32 位 exe，所以 x86 版必装</b>；64 位系统可顺带装 x64</td><td>x86：<a href="https://aka.ms/vs/17/release/vc_redist.x86.exe">https://aka.ms/vs/17/release/vc_redist.x86.exe</a>（约 14 MB）<br>x64：<a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">https://aka.ms/vs/17/release/vc_redist.x64.exe</a>（约 25 MB）<br>这两个是微软官方直链，国内可直接下载</td></tr>
+<tr><td><b>WCH 串口驱动（CH343 / CH340）</b></td><td>设备管理器里板子带黄色感叹号、或设备 ID 是 <code>VID_1A86&amp;PID_55D3</code>（CH343）却认不出。Win10/11 多数会自动装好「USB 串行设备」，装不上再手动装</td><td>CH343（本板常见 55D3）：<a href="https://www.wch.cn/downloads/CH343SER_EXE.html">https://www.wch.cn/downloads/CH343SER_EXE.html</a><br>CH340（老批次板）：<a href="https://www.wch.cn/downloads/CH341SER_EXE.html">https://www.wch.cn/downloads/CH341SER_EXE.html</a></td></tr>
+<tr><td><b>可传数据的 Type-C 线</b></td><td>始终需要</td><td>见 1.2；没有 COM 口时优先换线</td></tr>
+<tr><td><b>本包里的固件文件</b></td><td>烧录时选文件用</td><td>已内置：<code>cyberaquarium-merged-16MB.bin</code> 与 <code>firmware\*.bin</code>；备用 GitHub Release：<a href="https://github.com/CalvertPom/cyber-aquarium/releases/latest">https://github.com/CalvertPom/cyber-aquarium/releases/latest</a></td></tr>
+</table>
+<p class="note"><b>“镜像地址”汇总：</b>工具本体用 <code>dl.espressif.cn</code>（国内）或 <code>dl.espressif.com</code>（官方）；运行库用微软 <code>aka.ms</code> 直链；串口驱动用 WCH 官网；固件本包已带，GitHub 只作备用。本包没有捆绑 <code>flash_download_tool</code> 的 Windows 可执行文件，需按上表从官方/镜像下载一次。</p>
+
+<h3>5.2 烧录前准备</h3>
+<ol>
+<li>把本包的 <code>firmware</code> 文件夹放在一个你找得到的位置（不要改名、不要只拖出其中某个 bin）。</li>
+<li>板子用数据线接电脑标 <code>COM</code> 的口；按第 3 节确认 <code>COMx</code>。</li>
+<li>关闭其他可能占用串口的软件（另一个串口助手、Arduino 串口监视器、一键烧录窗口等）。</li>
+</ol>
+
+<h3>5.3 界面怎么填（照着标号点）</h3>
+<figure>
+<img src="images/flash-tool.svg" alt="Flash Download Tool 3.9.11 界面示意：ChipType 选 ESP32-S3，WorkMode 选 Develop，LoadMode 选 UART；四行文件 bootloader.bin 0x0、partitions.bin 0x8000、boot_app0.bin 0xe000、aquarium.bin 0x10000；SPI Mode DIO、SPI Speed 80MHz、Flash Size 16MB、勾选 DoNotChgBin；选 COM 口与波特率后点 START">
+<figcaption>图 4：Flash Download Tool 3.9.11 界面示意（不同小版本位置可能略有差异，认准文字标签）。</figcaption>
+</figure>
+<p>打开工具后：</p>
+<ol>
+<li><b>ChipType</b> 选 <code>ESP32-S3</code>；<b>WorkMode</b> 选 <code>Develop</code>；<b>LoadMode</b> 选 <code>UART</code>。</li>
+<li>切到 <code>SPIDownload</code> 页面，在下方文件表逐行点 <code>…</code> 选择文件，地址按下面两种方式之一填写。<b>每行前面的小方框必须打勾。</b></li>
+<li>SPI 参数：<code>SPI Mode = DIO</code>、<code>SPI Speed = 80MHz</code>、<code>Flash Size = 16MB</code>（若下拉写成 Mbit，就选等效 128Mbit；本板是 16MB），并勾上 <code>DoNotChgBin</code>（不要修改固件头；这几项和固件头里写的一致）。如果工具没有 80MHz 档位，退到 40MHz 也可以。</li>
+<li>底部选 <code>COMx</code>（第 3 节看到的号）和波特率：先选 <code>460800</code>，如果线材差/不稳定就改 <code>115200</code>。</li>
+<li>点 <code>START</code>，等进度条走完提示 <code>Finish</code>；成功后短按一次 RST（或拔 USB 等 5 秒重插）。</li>
+</ol>
+
+<h4>方式 B1：只烧一行合并镜像（最省事，适合新板）</h4>
+<table>
+<tr><th>勾选</th><th>地址</th><th>文件</th><th>结果</th></tr>
+<tr><td>☑</td><td><code>0x0</code></td><td><code>cyberaquarium-merged-16MB.bin</code></td><td>整片写入，包含引导/分区/程序；<b>会清空原有设置和存档</b>，恢复默认状态</td></tr>
+</table>
+<p>只保留这一行，其他三行删掉或取消勾选。烧录体积约 16MB，在 460800 波特率下通常几十秒到两分钟；如果工具支持压缩传输会更快。</p>
+
+<h4>方式 B2：四段分别烧录（推荐用于更新，保留存档）</h4>
+<table>
+<tr><th>勾选</th><th>地址</th><th>文件（都在 <code>firmware\</code> 下）</th><th>说明</th></tr>
+<tr><td>☑</td><td><code>0x0</code></td><td><code>bootloader.bin</code></td><td>二级引导，约 20KB</td></tr>
+<tr><td>☑</td><td><code>0x8000</code></td><td><code>partitions.bin</code></td><td>分区表，约 3KB</td></tr>
+<tr><td>☑</td><td><code>0xe000</code></td><td><code>boot_app0.bin</code></td><td>启动选择，8KB</td></tr>
+<tr><td>☑</td><td><code>0x10000</code></td><td><code>aquarium.bin</code></td><td>鱼缸程序，约 2.5MB</td></tr>
+</table>
+<div class="warn"><b>地址不要填错：</b>尤其不要把 <code>aquarium.bin</code> 写到 <code>0x0</code>（会覆盖引导导致无法启动）。四行都必须勾选，文件与地址一一对应。四段烧录不碰 NVS 分区（<code>0x9000</code>），所以鱼种选择、饱食度、气泡开关等存档会保留。</div>
+
+<h3>5.4 手动进下载模式（工具一直等待时）</h3>
+<p>如果点了 START 后工具一直停在 <code>Waiting for packet header</code> / 等待同步，按下面顺序操作：</p>
+<ol>
+<li>按住板子 <code>BOOT</code> 键不放；</li>
+<li>短按一下 <code>RST</code> 键并松开；</li>
+<li>继续按住 <code>BOOT</code> 约 1 秒后松开；</li>
+<li>工具会自动同步并开始写入（若没开始，再点一次 START）。</li>
+</ol>
+<p>烧录完成后<b>只短按 RST 或重新上电</b>，不要继续按着 BOOT，否则会再次进入下载模式、屏幕不启动。</p>
+
+<h3>5.5 烧录成功标志</h3>
+<ul>
+<li>工具底部进度条走完，状态/日志出现 <code>Finish</code>（或 <code>Successfully</code>）；</li>
+<li>板子复位后等 3–8 秒，屏幕亮起水景与鱼，手机能搜到 <code>CyberAquarium</code> 热点。</li>
+</ul>
+
+<h2 id="play">6. 装棱镜与开始玩</h2>
+<figure>
+<img src="images/prism.svg" alt="佩珀尔幻象侧视摆放示意图：屏幕水平朝上，30×30 分光棱镜以 45 度斜架在屏幕上方，屏幕光经棱镜反射进入斜上方的眼睛，看到悬浮在棱镜上方的鱼">
+<figcaption>图 5：屏幕平放朝上，分光棱镜约 45° 斜放在屏幕上方，眼睛从斜上方找最亮虚像。</figcaption>
+</figure>
+<ol>
+<li><b>先不装棱镜</b>：确认屏幕能正常显示鱼缸画面、能连手机（排除接线/固件问题）。</li>
+<li>把屏幕水平放置、画面朝上；把 30×30 mm 分光棱镜以约 45° 斜架在屏幕上方（可用纸盒、亚克力或专用支架）。</li>
+<li>眼睛从斜上方看棱镜反射的画面，前后左右微调棱镜角度，找到最亮、最完整的虚像；背景越暗越明显。</li>
+<li>四周贴黑色电工胶带遮住屏幕边缘漏光可增强悬浮感。这是「佩珀尔幻象」悬浮虚像，不是真 3D 立体模型；若画面上下颠倒，把棱镜转 90° 或换观察方向。</li>
+</ol>
+
+<h3>6.1 手机网页互动</h3>
+<table>
+<tr><th>步骤</th><th>操作</th><th>说明</th></tr>
 <tr><td>1</td><td>手机 WiFi 连接热点 <b>CyberAquarium</b>（开放网络，无密码）</td><td>这是板子自建的本地热点，提示「无互联网 / 仅局域网」属正常，请选择<b>保持连接</b></td></tr>
 <tr><td>2</td><td>手机浏览器打开 <b>http://192.168.4.1/</b></td><td>顶部显示当前鱼种、饱食度与心情；中间的大图与板端屏幕是同一帧固件画面，下方是当前鱼种的科普卡片</td></tr>
 <tr><td>3</td><td><b>换鱼</b>：点顶部六张鱼卡 <code>白蝴蝶鲤</code> / <code>泰国斗鱼</code> / <code>黄金虾虎</code> / <code>夜光水母</code> / <code>小丑鱼与珊瑚礁</code> / <code>叶羊海蛞蝓</code></td><td>换鱼会清空没吃完的饲料并记住选择（断电重开仍是这条鱼）；背景随选择在淡水、深海、珊瑚礁三套主题间切换；其余精灵在开机后已后台预热，切换即时生效</td></tr>
 <tr><td>4</td><td><b>投喂</b>：点大按钮 <code>投喂 · 浮水鱼粮</code>（按钮文字随鱼种变化）</td><td>每次撒 3 颗对应饲料：蝴蝶鲤浮粮在水面荡开涟漪、斗鱼颗粒浮在水面、虾虎虾粮从水面沉到沙面并左右微漂、水母的浮游生物悬在中层慢慢下沉发出青白荧光、小丑鱼与珊瑚礁的浮水薄片漂在水面</td></tr>
 <tr><td>5</td><td><b>逗它一下</b>：按钮文字随鱼种变化（<code>摆尾巡游</code> / <code>展鳍示威</code> / <code>连跳两下</code> / <code>荧光脉动</code> / <code>躲进海葵</code>）</td><td>蝴蝶鲤沿椭圆轨道兴奋绕游约 2.6 秒并吐泡泡；斗鱼张开大尾鳍示威约 2.4 秒；虾虎连跳两下并扬起细沙；水母原地脉动加快、荧光大盛并飘出荧光微粒；两条小丑鱼一起躲回海葵两侧触手里，同时软珊瑚与海葵摇曳加快、三只光鳃鱼收拢到同一条椭圆轨道绕礁快游。心情 +5</td></tr>
 <tr><td>6</td><td><b>气泡</b>：点 <code>气泡 · 开 / 关</code></td><td>左侧气石的一串上升气泡随时开关，状态会保存</td></tr>
-<tr><td>7</td><td>开发板 <code>BOOT</code> 键：<b>短按</b>（不到 1.2 秒）/ <b>长按</b>（按住约 1.2 秒以上）</td><td>短按 = 直接投喂当前鱼；长按 = 按 蝴蝶鲤 → 斗鱼 → 虾虎 → 水母 → 小丑鱼与珊瑚礁 顺序换鱼。<b>不用手机也能操纵</b></td></tr>
+<tr><td>7</td><td>开发板 <code>BOOT</code> 键：<b>短按</b>（不到 1.2 秒）/ <b>长按</b>（按住约 1.2 秒以上）</td><td>短按 = 直接投喂当前鱼；长按 = 按 蝴蝶鲤 → 斗鱼 → 虾虎 → 水母 → 小丑鱼与珊瑚礁 顺序换鱼</td></tr>
 </table>
-<p>鱼不会饿死：长时间不喂只是饱食度下降（最低 8%，低于 25% 时游得略慢），喂食恢复（每颗 +18 饱食、+6 心情），逗它 +5 心情；心情最低 20%。屏幕左上角的小胶囊是「物种色点 + 饱食条」（蝴蝶鲤白、斗鱼蓝、虾虎黄、水母青、小丑鱼与珊瑚礁为珊瑚橙粉）。断电重开会记住上次的选择、气泡开关与饱食度/心情。这套硬件未配扬声器，所有动作均为画面呈现。</p>
+<p>鱼不会饿死：长时间不喂只是饱食度下降（最低 8%，低于 25% 时游得略慢），喂食恢复（每颗 +18 饱食、+6 心情），逗它 +5 心情；心情最低 20%。屏幕左上角的小胶囊是「物种色点 + 饱食条」（蝴蝶鲤白、斗鱼蓝、虾虎黄、水母青、小丑鱼与珊瑚礁为珊瑚橙粉、叶羊海蛞蝓为青绿）。断电重开会记住上次的选择、气泡开关与饱食度/心情。这套硬件未配扬声器，所有动作均为画面呈现。</p>
 
-<h2>5. 六种选择与饲料对照</h2>
-<table><tr><th>鱼种</th><th>饲料</th><th>平时习性</th><th>投喂时</th><th>逗它一下</th></tr>
-<tr><td><b>白蝴蝶鲤</b></td><td>浮水鱼粮（漂在水面）</td><td>在整缸水景里缓慢巡游，游动时身体起伏、尾鳍摆动（近全缸漫游）</td><td>从颗粒一侧斜着抬头到水面，停稳后张嘴一口口吞下</td><td>沿椭圆轨道高速摆尾绕游约 3.6 秒，吐泡泡</td></tr>
-<tr><td><b>泰国斗鱼</b></td><td>斗鱼颗粒（浮在水面）</td><td>在整缸里巡游、时而悬停缓慢摆动（近全缸漫游）；每 7–13 秒浮到水面换一口气（迷鳃鱼习性）</td><td>冲到水面颗粒旁，停稳张嘴吞下；吃完会张开大尾鳍示威约 1.9 秒</td><td>张开半月大尾鳍示威约 3.6 秒并加大抖鳍，尾鳍仍在摆动并轻微俯仰</td></tr>
-<tr><td><b>黄金虾虎</b></td><td>沉底虾粮（沉到沙面）</td><td>用胸鳍支在沙面上歇息，偶尔低头拱沙扬沙、短距蹦跳、眨眼</td><td>虾粮落沙后连蹦带跑赶过去，一口吞掉；吃完高兴地轻跳一下</td><td>原地连跳两下，落地时扬起细沙</td></tr>
-<tr><td><b>夜光水母</b><br><small>深海主题</small></td><td>浮游生物（悬在中层缓慢下沉，青白荧光）</td><td>在整片深暗海水里悬浮漂流（近全缸漫游），伞盖一收一放喷水推进、缓慢下沉，触手随脉动飘动，身后两层柔光</td><td>伞盖中心对准发光颗粒后滤食，进食时脉动加快、荧光变亮</td><td>原地脉动加快到约 4 倍、荧光大盛，飘出荧光微粒</td></tr>
-<tr><td><b>小丑鱼与珊瑚礁</b><br><small>珊瑚礁主题</small></td><td>浮水薄片（漂在水面）</td><td>海葵与软珊瑚在缸底随流摇曳；一对小丑鱼一前一后结伴全缸巡游，三只蓝绿光鳃鱼沿横跨全缸的大椭圆结群环游</td><td>两条小丑鱼各自认领不同的薄片，轮流游到水面停稳张嘴吞下（光鳃鱼不参与吃食，继续结群环游）</td><td>两条小丑鱼一起躲回海葵两侧触手里、贴着触手快摆尾；同时三只光鳃鱼收拢到同一椭圆轨道绕礁快游约 3.6 秒</td></tr>
-<tr><td><b>叶羊海蛞蝓</b><br><small>珊瑚礁主题</small></td><td>绿藻片（沉到礁石沙面）</td><td>背着绿叶状的露鳃贴着礁石与沙面缓缓爬行、刮食藻类，偶尔离底游到全缸</td><td>绿藻片沉底后爬过去，用嘴部一口口刮食</td><td>受惊离底，背着露鳃沿大椭圆轨道快速游遍整缸约 3.6 秒，并透出青绿柔光</td></tr>
+<h3>6.2 游戏界面预览</h3>
+<div class="shots">
+<figure><img src="images/ui-overview.png" alt="赛博鱼缸游戏界面：左为棱镜屏幕里的水族箱，右为手机网页控制台"><figcaption>左：棱镜里的屏幕画面（240×240 固件画面 2× 放大）；右：手机网页控制台（六张鱼卡 + 品种小百科 + 投喂/逗它/气泡）。</figcaption></figure>
+</div>
+<div class="shots">
+<figure><img src="images/species.png" alt="六种选择：白蝴蝶鲤、泰国斗鱼、黄金虾虎、夜光水母、小丑鱼与珊瑚礁、叶羊海蛞蝓"><figcaption>六种选择 · 三套海底主题（淡水、深海、珊瑚礁），各按真实习性行动，场景、饲料与动作跟着换。</figcaption></figure>
+</div>
+<div class="shots">
+<figure><img src="images/screen-scene.png" alt="棱镜屏幕画面：写实淡水水景与白蝴蝶鲤"><figcaption>棱镜屏幕画面：写实水景、焦散光斑、物种色点 + 饱食条。</figcaption></figure>
+<figure><img src="images/web-ui.png" alt="手机网页控制台：选中的叶羊海蛞蝓与品种小百科"><figcaption>手机网页控制台：与板端同帧的画面、习性文案、品种小百科与互动按钮。</figcaption></figure>
+</div>
+
+<h2 id="fish">7. 六种选择与饲料对照</h2>
+<table>
+<tr><th>鱼种</th><th>饲料</th><th>平时习性</th><th>投喂时</th><th>逗它一下</th></tr>
+<tr><td>白蝴蝶鲤</td><td>浮水鱼粮（漂在水面）</td><td>在整缸水景里缓慢巡游，游动时身体起伏、尾鳍摆动（近全缸漫游）</td><td>从颗粒一侧斜着抬头到水面，停稳后张嘴一口口吞下</td><td>沿椭圆轨道高速摆尾绕游约 3.6 秒，吐泡泡</td></tr>
+<tr><td>泰国斗鱼</td><td>斗鱼颗粒（浮在水面）</td><td>在整缸里巡游、时而悬停缓慢摆动（近全缸漫游）；每 7–13 秒浮到水面换一口气（迷鳃鱼习性）</td><td>冲到水面颗粒旁，停稳张嘴吞下；吃完会张开大尾鳍示威约 1.9 秒</td><td>张开半月大尾鳍示威约 3.6 秒并加大抖鳍，尾鳍仍在摆动并轻微俯仰</td></tr>
+<tr><td>黄金虾虎</td><td>沉底虾粮（沉到沙面）</td><td>用胸鳍支在沙面上歇息，偶尔低头拱沙扬沙、短距蹦跳、眨眼</td><td>虾粮落沙后连蹦带跑赶过去，一口吞掉；吃完高兴地轻跳一下</td><td>原地连跳两下，落地时扬起细沙</td></tr>
+<tr><td>夜光水母（深海主题）</td><td>浮游生物（悬在中层缓慢下沉，青白荧光）</td><td>在整片深暗海水里悬浮漂流（近全缸漫游），伞盖一收一放喷水推进、缓慢下沉，触手随脉动飘动，身后两层柔光</td><td>伞盖中心对准发光颗粒后滤食，进食时脉动加快、荧光变亮</td><td>原地脉动加快到约 4 倍、荧光大盛，飘出荧光微粒</td></tr>
+<tr><td>小丑鱼与珊瑚礁（珊瑚礁主题）</td><td>浮水薄片（漂在水面）</td><td>海葵与软珊瑚在缸底随流摇曳；一对小丑鱼一前一后结伴全缸巡游，三只蓝绿光鳃鱼沿横跨全缸的大椭圆结群环游</td><td>两条小丑鱼各自认领不同的薄片，轮流游到水面停稳张嘴吞下（光鳃鱼不参与吃食，继续结群环游）</td><td>两条小丑鱼一起躲回海葵两侧触手里、贴着触手快摆尾；同时三只光鳃鱼收拢到同一椭圆轨道绕礁快游约 3.6 秒</td></tr>
+<tr><td>叶羊海蛞蝓（珊瑚礁主题）</td><td>绿藻片（沉到礁石沙面）</td><td>背着绿叶状的露鳃贴着礁石与沙面缓缓爬行、刮食藻类，偶尔离底游到全缸</td><td>绿藻片沉底后爬过去，用嘴部一口口刮食</td><td>受惊离底，背着露鳃沿大椭圆轨道快速游遍整缸约 3.6 秒，并透出青绿柔光</td></tr>
 </table>
 
-<h2>6. 故障速查</h2>
-<table><tr><th>现象</th><th>原因与处理</th></tr>
-<tr><td>双击 bat 闪退 / 提示找不到端口</td><td>确认 COM 口号正确、已插标 <code>COM</code> 的接口、<b>Type-C 线是「传数据版」而非「普通充电版」</b>；关闭其他占用串口的软件</td></tr>
-<tr><td><b>插拔前后设备列表毫无变化</b></td><td><b>优先换「传数据版」Type-C 线</b>（灯亮只说明供电正常，不代表能传数据）；再换机箱后置 USB 口与板子另一个 Type-C 口；按 3.1 节方法二用 <code>pnputil</code> 复核</td></tr>
-<tr><td>卡在 <code>Connecting.....</code> 不动</td><td>按住板子 <code>BOOT</code> 键不放再运行脚本，看到进度开始走动后松手；换后置 USB 口</td></tr>
-<tr><td>屏幕全黑</td><td>烧录完成后先等 3–8 秒（正在构建鱼的精灵）；若仍全黑，核对 8 根线，尤其 VCC/BLK 在 3V3、GND 接实；确认脚本最后出现 <code>Hash of data verified</code></td></tr>
-<tr><td>花屏、条纹或画面倒置</td><td>检查 SCL=12 / SDA=11 / RST=8 / DC=9 / CS=10；杜邦线较长时花屏，用源码把 <code>config.h</code> 的 <code>TFT_SPI_SPEED</code> 降到 <code>20000000</code> 后重烧；若装棱镜后上下颠倒，把棱镜转 90° 或调整支架朝向</td></tr>
-<tr><td>屏幕底部出现一条亮带</td><td>V1.3.1 已修复沙面焦散光斑逐帧累加，V1.4 又把光斑移离屏幕底边并分散气泡起点；若仍是贴着黑边固定的亮线，多半是模组背光从边缘漏出，可用黑色电工胶带沿屏幕黑边遮挡，与画面内容无关</td></tr>
-<tr><td>画面轻微抖动（杜邦线松动）</td><td>母头偏松，重新插紧或更换镀金母对母线；这不是固件帧率问题</td></tr>
-<tr><td>手机搜不到 <code>CyberAquarium</code></td><td>板子断电 5 秒后重插；关闭手机 WiFi 再打开重扫；确认烧录成功且屏幕有画面</td></tr>
-<tr><td>连上热点打不开网页</td><td>等 3–5 秒刷新 <code>http://192.168.4.1/</code>；关闭 VPN / 私人 DNS；选择「保持连接」不要断开无互联网热点</td></tr>
-<tr><td>投喂后没看到新饲料 / 鱼不理</td><td>缸里最多同时存在 6 颗饲料，吃不完时新撒的会被上限挡住；等它吃完，或切一次鱼（换鱼会清空当前饲料）再喂</td></tr>
+<h2 id="trouble">8. 故障速查</h2>
+<table>
+<tr><th>现象</th><th>原因与处理</th></tr>
+<tr><td><b>设备管理器插拔前后毫无变化 / 找不到 COM 口</b></td><td>九成是用了「普通充电版」Type-C 线：灯亮只说明供电正常，不代表能传数据。先换明确标 Data/USB 2.0 的线；再换机箱后置 USB 口、换板子另一个口（要插标 <code>COM</code> 的）；按 3.2 用 <code>pnputil</code> 复核</td></tr>
+<tr><td><b>设备带黄色感叹号 / 提示未知设备</b></td><td>装 WCH 串口驱动（CH343 或 CH340，见 5.1），再重新插拔；Win10/11 也可先试 Windows 更新可选驱动</td></tr>
+<tr><td><b>双击 bat 闪退 / 提示找不到端口</b></td><td>确认 COM 口号输入正确、没有多余空格（脚本会自动去空格）、已插标 <code>COM</code> 的接口、关闭其它占用串口的软件</td></tr>
+<tr><td><b>卡在 <code>Connecting.....</code> 或 Flash Tool 一直 Waiting</b></td><td>按住 <code>BOOT</code> 不放 → 短按 <code>RST</code> 松开 → 约 1 秒后松开 <code>BOOT</code>（手动进下载模式）；换后置 USB 口；确认是数据线</td></tr>
+<tr><td><b>Flash Tool 双击没反应 / 报缺少 VCRUNTIME140.dll、MSVCP140.dll、api-ms-win-crt-*.dll</b></td><td>安装 VC++ 2015–2022 运行库 x86 版（<a href="https://aka.ms/vs/17/release/vc_redist.x86.exe">官方直链</a>）；装完重启再打开</td></tr>
+<tr><td><b>Flash Tool 打开串口失败 / Access denied</b></td><td>COM 被别的软件占用：关闭串口助手、另一个烧录工具、Arduino 串口监视器等；或拔插一次 USB 后重选 COM 口</td></tr>
+<tr><td><b>Flash Tool 报 chip magic / 检测不到芯片</b></td><td>确认 ChipType 是 ESP32-S3、板子确实是 ESP32-S3；按 5.4 手动进下载模式；检查 USB 线是否为数据线</td></tr>
+<tr><td><b>烧录成功但屏幕全黑</b></td><td>刚烧完先等 3–8 秒（正在构建鱼的精灵再点亮）；若仍全黑，核对 8 根线，尤其 GND、VCC/BLK 在 3V3；确认工具最终提示 Finish 或 <code>Hash of data verified</code>；短按 RST 一次</td></tr>
+<tr><td><b>花屏、条纹、画面倒置或偶尔闪断</b></td><td>检查 SCL=GPIO12 / SDA=GPIO11 / RST=GPIO8 / DC=GPIO9 / CS=GPIO10 是否插错；杜邦线松动或太长换短一点的镀金线；用源码把 <code>config.h</code> 的 <code>TFT_SPI_SPEED</code> 降到 20000000 重烧；装棱镜后上下颠倒就把棱镜转 90° 或换观察方向</td></tr>
+<tr><td><b>屏幕底部/边缘有一条固定亮带</b></td><td>V1.5.1 已修复焦散光斑累加与贴边；若仍有固定亮线，多半是屏模组背光从黑边漏光，用黑色电工胶带沿屏幕黑边遮挡即可，与画面内容无关</td></tr>
+<tr><td><b>手机搜不到 CyberAquarium</b></td><td>板子断电 5 秒重插；关闭手机 WiFi 再打开重扫；确认烧录成功且屏幕有画面；手机离板子近一点</td></tr>
+<tr><td><b>连上热点打不开网页</b></td><td>等 3–5 秒刷新 <code>http://192.168.4.1/</code>；关闭 VPN / 私人 DNS / 流量自动切换；提示无互联网时选择「保持连接」，不要断开热点</td></tr>
+<tr><td><b>投喂后没看到新饲料 / 鱼不理</b></td><td>缸里最多同时存在 6 颗饲料，吃不完时新撒的会被上限挡住；等它吃完，或切一次鱼（换鱼会清空当前饲料）再喂</td></tr>
 </table>
 
-<p class="note"><b>装好棱镜：</b>把 30×30 mm 分光棱镜以 45° 斜放在屏幕上方，屏幕朝下或朝上按实际支架调整，让屏幕画面经棱镜反射到眼睛里，即可看到一缸浮在半空的热带鱼。棱镜角度微调会明显改变虚像位置与清晰度；四周贴黑胶布遮住屏幕发光边缘可增强悬浮感。画面是佩珀尔幻象悬浮虚像，不是真 3D 立体模型。</p>
-
-<p style="margin-top:32px;color:#777;font-size:13px">附：本包 <code>源码/</code> 内含完整程序，仅供日后自行修改（如改热点名、鱼的大小、动画时长）；正常制作与游玩完全不需要打开它们。</p>
-</main></html>
+<h2>9. 源码、校验与说明</h2>
+<ul>
+<li><b>固件校验：</b><code>firmware/SHA256SUMS.txt</code> 记录四个分段的 SHA-256；<code>cyberaquarium-merged-16MB.bin</code> 的校验值见 <code>firmware/烧录地址与设置.txt</code>。可在 PowerShell 用 <code>Get-FileHash 文件名 -Algorithm SHA256</code> 核对。</li>
+<li><b>源码：</b>本包 <code>源码/</code> 内含完整 Arduino 源码与离线库（Adafruit GFX / ST7735-ST7789 / BusIO），仅供日后修改热点名、鱼的大小、动作或 SPI 速度；不改源码的话完全不用打开。仓库地址：<a href="https://github.com/CalvertPom/cyber-aquarium">https://github.com/CalvertPom/cyber-aquarium</a>，发布页：<a href="https://github.com/CalvertPom/cyber-aquarium/releases/latest">releases/latest</a>。</li>
+<li><b>许可：</b>原创代码 MIT；第三方 Adafruit 库保留各自许可，详见源码内说明与仓库 <code>THIRD_PARTY_NOTICES.md</code>。</li>
+</ul>
+</html>

@@ -1,0 +1,45 @@
+赛博鱼缸 CyberAquarium V1.5.1 · Flash Download Tool 3.9.11 普通烧录说明
+========================================================================
+
+一、用哪个文件？
+  方式 1（最省事，新板 / 不保留存档）：
+    只加载 ../cyberaquarium-merged-16MB.bin，地址填 0x0。
+    它会整片写入 16MB（含引导、分区表、程序），并清空原有设置和存档。
+
+  方式 2（更新固件 / 保留存档）：
+    四段分别烧录，四行都要勾选、地址一一对应：
+      地址        文件
+      0x0         bootloader.bin     （约 20 KB）
+      0x8000      partitions.bin     （约 3 KB）
+      0xe000      boot_app0.bin      （8 KB）
+      0x10000     aquarium.bin       （约 2.5 MB）
+
+二、工具里的设置（ESP32-S3 N16R8 + 1.54 寸 240x240 ST7789）
+  ChipType      : ESP32-S3
+  WorkMode      : Develop
+  LoadMode      : UART
+  SPI Mode      : DIO
+  SPI Speed     : 80MHz（没有该档就选 40MHz）
+  Flash Size    : 16MB（若下拉单位为 Mbit，就选 128Mbit）
+  DoNotChgBin   : 勾选（不要修改固件头；固件头本身就是 DIO / 80MHz / 16MB）
+  COM           : 设备管理器里看到的 COMx（插板子标 COM 的口，线要能传数据）
+  BAUD          : 先 460800；不稳定或线差就改 115200
+  勾选 + START   : 等进度条走完出现 Finish
+
+三、进入下载模式（工具一直等待 / Waiting for packet header 时）
+  1. 按住板子 BOOT 键不放
+  2. 短按一下 RST 并松开
+  3. 继续按住 BOOT 约 1 秒后松开
+  4. 工具开始写入；若没有，再点一次 START
+  烧完后只短按 RST 或重新上电，不要继续按着 BOOT。
+
+四、校验
+  同目录 SHA256SUMS.txt 列出合并镜像和四个分段的 SHA-256。
+  PowerShell 核对：Get-FileHash 文件名 -Algorithm SHA256
+
+五、常见提示
+  * 报缺少 VCRUNTIME140.dll / MSVCP140.dll：安装微软 VC++ 2015-2022 运行库（x86）。
+  * 打开串口失败 / Access denied：关闭其他串口工具；拔插 USB 后重选 COM 口。
+  * 找不到 COM 口、插拔前后设备列表无变化：优先换“传数据版”Type-C 线。
+  * 不要把 aquarium.bin 写到 0x0（会覆盖引导无法启动）。
+  * 不要把工具里的 ERASE / 整片擦除乱点；按上面两种方式之一即可。

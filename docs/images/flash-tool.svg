@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 880" width="1000" height="880" role="img" aria-label="Flash Download Tool 3.9.11 · 普通烧录界面示意">
+<defs>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="135%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f2238" flood-opacity=".14"/></filter>
+<linearGradient id="pcbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17324f"/><stop offset="1" stop-color="#0c1e34"/></linearGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c7e9e"/><stop offset=".55" stop-color="#0d4d70"/><stop offset="1" stop-color="#08233d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8dd8c"/><stop offset=".55" stop-color="#d9a93a"/><stop offset="1" stop-color="#a2731b"/></linearGradient>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b23c0b"/></marker>
+</defs>
+<rect width="1000" height="880" rx="20" fill="#f4f8fb"/>
+<text x="32" y="46" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="25" font-weight="700" fill="#10243a">Flash Download Tool 3.9.11 · 普通烧录界面示意</text>
+<text x="32" y="74" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#52657a">界面位置可能随小版本略有差异，认准文字标签即可；固件文件都在本包 firmware\ 文件夹里。</text>
+
+<rect x="32" y="96" width="936" height="600" rx="14" fill="#ffffff" stroke="#b8c7d6" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="32" y="96" width="936" height="40" rx="14" fill="#e7eef5"/><rect x="32" y="122" width="936" height="14" fill="#e7eef5"/>
+<circle cx="58" cy="116" r="6" fill="#e06c5a"/><circle cx="78" cy="116" r="6" fill="#e5b34b"/><circle cx="98" cy="116" r="6" fill="#58b880"/>
+<text x="122" y="121" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="700" fill="#334155" text-anchor="start">Flash Download Tool 3.9.11</text>
+<rect x="76" y="172" width="160" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="86" y="193" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start">ESP32-S3</text>
+<path d="M212 185 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="234" y="164" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" fill="#52657a">ChipType 芯片</text>
+<circle cx="60" cy="188" r="11" fill="#1f7a9c"/><text x="60" y="192.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">1</text>
+<rect x="302" y="172" width="140" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="312" y="193" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start">Develop</text>
+<path d="M418 185 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="440" y="164" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" fill="#52657a">WorkMode 模式</text>
+<circle cx="286" cy="188" r="11" fill="#1f7a9c"/><text x="286" y="192.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">2</text>
+<rect x="498" y="172" width="120" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="508" y="193" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="600" fill="#0f172a" text-anchor="start">UART</text>
+<path d="M594 185 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="616" y="164" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" fill="#52657a">LoadMode</text>
+<circle cx="482" cy="188" r="11" fill="#1f7a9c"/><text x="482" y="192.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">2</text>
+<rect x="640" y="168" width="300" height="38" rx="8" fill="#e8f3fa" stroke="#9ec7de"/>
+<text x="790" y="193" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="700" fill="#134e6b" text-anchor="middle">SPIDownload（串口烧录）</text>
+<rect x="64" y="222" width="872" height="28" rx="4" fill="#eef3f8"/>
+<text x="96" y="242" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">✓</text>
+<text x="176" y="242" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#334155" text-anchor="middle">地址（十六进制）</text>
+<text x="320" y="242" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#334155" text-anchor="start">固件文件（点右侧 … 选择本包 firmware 文件夹里的文件）</text>
+<rect x="64" y="250" width="872" height="38" fill="#fbfdff"/>
+<rect x="86" y="259" width="20" height="20" rx="4" fill="#1f9d68"/><path d="M90 269 l5 5 l9 -11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="256" width="112" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="176" y="274" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#0f172a">0x0</text>
+<rect x="246" y="256" width="640" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="258" y="274" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" fill="#0f172a">firmware\bootloader.bin</text>
+<rect x="866" y="258" width="30" height="22" rx="4" fill="#dbe7f1" stroke="#a9bfd2"/><text x="881" y="274" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#334155">…</text>
+<rect x="64" y="288" width="872" height="38" fill="#f4f8fb"/>
+<rect x="86" y="297" width="20" height="20" rx="4" fill="#1f9d68"/><path d="M90 307 l5 5 l9 -11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="294" width="112" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="176" y="312" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#0f172a">0x8000</text>
+<rect x="246" y="294" width="640" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="258" y="312" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" fill="#0f172a">firmware\partitions.bin</text>
+<rect x="866" y="296" width="30" height="22" rx="4" fill="#dbe7f1" stroke="#a9bfd2"/><text x="881" y="312" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#334155">…</text>
+<rect x="64" y="326" width="872" height="38" fill="#fbfdff"/>
+<rect x="86" y="335" width="20" height="20" rx="4" fill="#1f9d68"/><path d="M90 345 l5 5 l9 -11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="332" width="112" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="176" y="350" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#0f172a">0xe000</text>
+<rect x="246" y="332" width="640" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="258" y="350" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" fill="#0f172a">firmware\boot_app0.bin</text>
+<rect x="866" y="334" width="30" height="22" rx="4" fill="#dbe7f1" stroke="#a9bfd2"/><text x="881" y="350" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#334155">…</text>
+<rect x="64" y="364" width="872" height="38" fill="#f4f8fb"/>
+<rect x="86" y="373" width="20" height="20" rx="4" fill="#1f9d68"/><path d="M90 383 l5 5 l9 -11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="370" width="112" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="176" y="388" text-anchor="middle" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#0f172a">0x10000</text>
+<rect x="246" y="370" width="640" height="26" rx="4" fill="#ffffff" stroke="#c7d5e2"/>
+<text x="258" y="388" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="14" fill="#0f172a">firmware\aquarium.bin</text>
+<rect x="866" y="372" width="30" height="22" rx="4" fill="#dbe7f1" stroke="#a9bfd2"/><text x="881" y="388" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#334155">…</text>
+<circle cx="160" cy="430" r="11" fill="#1f7a9c"/><text x="160" y="434.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">3</text>
+<circle cx="300" cy="430" r="11" fill="#1f7a9c"/><text x="300" y="434.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">4</text>
+<text x="322" y="435" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="400" fill="#52657a" text-anchor="start">四行都勾选、地址对应；只烧合并镜像时，只留一行 0x0 → cyberaquarium-merged-16MB.bin</text>
+<rect x="64" y="452" width="872" height="96" rx="10" fill="#f7fafc" stroke="#d8e3ec"/>
+<text x="88" y="474" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#64748b" text-anchor="start">SPI Mode</text>
+<rect x="88" y="482" width="112" height="30" rx="6" fill="#ffffff" stroke="#a9bfd2"/>
+<text x="98" y="503" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="start">DIO</text>
+<path d="M182 494 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="232" y="474" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#64748b" text-anchor="start">SPI Speed</text>
+<rect x="232" y="482" width="112" height="30" rx="6" fill="#ffffff" stroke="#a9bfd2"/>
+<text x="242" y="503" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="start">80MHz</text>
+<path d="M326 494 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="376" y="474" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#64748b" text-anchor="start">Flash Size</text>
+<rect x="376" y="482" width="112" height="30" rx="6" fill="#ffffff" stroke="#a9bfd2"/>
+<text x="386" y="503" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="start">16MB</text>
+<path d="M470 494 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<rect x="536" y="483" width="20" height="20" rx="4" fill="#1f9d68"/><path d="M540 493 l5 5 l9 -11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="522" cy="493" r="11" fill="#1f7a9c"/><text x="522" y="497.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">5</text>
+<text x="566" y="498" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">DoNotChgBin（不要改固件头）</text>
+<text x="566" y="520" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">固件头已是 DIO / 80MHz / 16MB，勾上最稳妥</text>
+<text x="88" y="536" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">SPI 设置按上图默认即可；若工具不允许 80MHz，再退到 40MHz。</text>
+<text x="76" y="598" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#475569" text-anchor="start">COM 口</text>
+<rect x="76" y="608" width="140" height="36" rx="6" fill="#ffffff" stroke="#94a3b8"/><text x="88" y="632" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="15" font-weight="700" fill="#0f172a">COM3</text><path d="M190 619 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="66" cy="626" r="11" fill="#1f7a9c"/><text x="66" y="630.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">6</text>
+<text x="256" y="598" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#475569" text-anchor="start">BAUD 波特率</text>
+<rect x="256" y="608" width="150" height="36" rx="6" fill="#ffffff" stroke="#94a3b8"/><text x="268" y="632" font-family="'DejaVu Sans Mono',Consolas,'Courier New',monospace" font-size="15" font-weight="700" fill="#0f172a">460800</text><path d="M380 619 l6 7 l6 -7" fill="none" stroke="#475569" stroke-width="2"/>
+<circle cx="246" cy="626" r="11" fill="#1f7a9c"/><text x="246" y="630.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">7</text>
+<rect x="640" y="598" width="132" height="46" rx="9" fill="#1f9d68"/><text x="706" y="627" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="17" font-weight="700" fill="#ffffff">START</text>
+<rect x="788" y="598" width="104" height="46" rx="9" fill="#e2e8f0" stroke="#b6c4d3"/><text x="840" y="627" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" font-weight="700" fill="#475569">STOP</text>
+<circle cx="628" cy="621" r="11" fill="#1f7a9c"/><text x="628" y="625.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#fff">8</text>
+<text x="76" y="672" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">STATUS: 点 START 后先同步芯片；绿色进度条走完、提示 Finish 即烧录完成。</text>
+<rect x="32" y="708" width="936" height="150" rx="14" fill="#ffffff" stroke="#d5e1eb"/>
+<circle cx="52" cy="731" r="10.5" fill="#1f7a9c"/><text x="52" y="735.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+<text x="70" y="736" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">芯片选 ESP32-S3（不是普通 ESP32）。</text>
+<circle cx="512" cy="731" r="10.5" fill="#1f7a9c"/><text x="512" y="735.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">2</text>
+<text x="530" y="736" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">WorkMode 选 Develop；LoadMode 选 UART。</text>
+<circle cx="52" cy="763" r="10.5" fill="#1f7a9c"/><text x="52" y="767.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">3</text>
+<text x="70" y="768" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">文件行前小方框必须打勾，否则不烧这行。</text>
+<circle cx="512" cy="763" r="10.5" fill="#1f7a9c"/><text x="512" y="767.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">4</text>
+<text x="530" y="768" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">地址严格按表；合并镜像只留一行 0x0。</text>
+<circle cx="52" cy="795" r="10.5" fill="#1f7a9c"/><text x="52" y="799.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">5</text>
+<text x="70" y="800" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">勾 DoNotChgBin；DIO / 80MHz / 16MB。</text>
+<circle cx="512" cy="795" r="10.5" fill="#1f7a9c"/><text x="512" y="799.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">6</text>
+<text x="530" y="800" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">COM 口选板子那个；插拔对比确认。</text>
+<circle cx="52" cy="827" r="10.5" fill="#1f7a9c"/><text x="52" y="831.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">7</text>
+<text x="70" y="832" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">先 460800；不稳改 115200，中途别拔线。</text>
+<circle cx="512" cy="827" r="10.5" fill="#1f7a9c"/><text x="512" y="831.5" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">8</text>
+<text x="530" y="832" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#1f3349" text-anchor="start">点 START；一直等连接就按 BOOT+RST 再试。</text>
+</svg>

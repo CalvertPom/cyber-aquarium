@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-label="杜邦线怎么插：捏住胶壳、对准、垂直按到底">
+<defs>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="135%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f2238" flood-opacity=".14"/></filter>
+<linearGradient id="pcbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17324f"/><stop offset="1" stop-color="#0c1e34"/></linearGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c7e9e"/><stop offset=".55" stop-color="#0d4d70"/><stop offset="1" stop-color="#08233d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8dd8c"/><stop offset=".55" stop-color="#d9a93a"/><stop offset="1" stop-color="#a2731b"/></linearGradient>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b23c0b"/></marker>
+</defs>
+<rect width="1000" height="540" rx="20" fill="#f4f8fb"/>
+<text x="32" y="46" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="25" font-weight="700" fill="#10243a">杜邦线怎么插：捏住胶壳、对准、垂直按到底</text>
+<text x="32" y="74" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#52657a">屏幕和开发板都是公排针，用两端都是孔的「母对母」杜邦线直插，全程不需要电烙铁。</text>
+
+<rect x="32" y="98" width="296" height="322" rx="16" fill="#ffffff" stroke="#d5e1eb"/>
+<text x="48" y="130" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="16.5" font-weight="700" fill="#10243a" text-anchor="start">① 对准孔位</text>
+<text x="48" y="352" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#52657a" text-anchor="start">母头孔对准公针尖；不确定就先拿开重对，</text>
+<text x="48" y="373" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#52657a" text-anchor="start">不要斜着怼，也不要用蛮力。</text>
+<path d="M180 160 L180 112" stroke="#2f78d8" stroke-width="9" stroke-linecap="round"/>
+<path d="M180 160 L180 112" stroke="#7fb4f5" stroke-width="3" stroke-linecap="round"/>
+<rect x="146" y="160" width="68" height="42" rx="6" fill="#2a2f37"/>
+<rect x="146" y="160" width="68" height="10" rx="4" fill="#3b424d"/>
+<path d="M167 176 h26 v16 h-10 l-3 -6 l-3 6 h-10z" fill="#c9d2dc"/>
+<text x="226" y="190" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#475569" text-anchor="start">黑色胶壳</text>
+<path d="M180 204 L180 232" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="176" y="226" width="8" height="46" rx="2" fill="url(#gold)" stroke="#8a651c"/>
+<rect x="136" y="266" width="88" height="26" rx="5" fill="#1f7a4f"/>
+<text x="180" y="284" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" fill="#eafff3">开发板公针</text>
+<path d="M122 212 h18 M218 212 h18" stroke="#b23c0b" stroke-width="2.5" marker-end="url(#arr)"/>
+<text x="180" y="326" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">看得见针尖，再垂直往下按</text>
+<rect x="352" y="98" width="296" height="322" rx="16" fill="#ffffff" stroke="#d5e1eb"/>
+<text x="368" y="130" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="16.5" font-weight="700" fill="#10243a" text-anchor="start">② 捏胶壳，垂直按到底</text>
+<text x="368" y="352" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#52657a" text-anchor="start">捏住黑色胶壳两侧往下按，直到卡住；</text>
+<text x="368" y="373" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#52657a" text-anchor="start">胶壳离排针座只剩约 1 mm 缝。</text>
+<path d="M500 166 L500 112" stroke="#2f78d8" stroke-width="9" stroke-linecap="round"/>
+<path d="M500 166 L500 112" stroke="#7fb4f5" stroke-width="3" stroke-linecap="round"/>
+<rect x="466" y="166" width="68" height="64" rx="6" fill="#2a2f37"/>
+<rect x="466" y="166" width="68" height="10" rx="4" fill="#3b424d"/>
+<rect x="473" y="182" width="54" height="34" rx="4" fill="#3a4049"/>
+<rect x="496" y="188" width="8" height="32" rx="2" fill="url(#gold)"/>
+<path d="M482 190 q10 10 0 20 M518 190 q-10 10 0 20" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+<rect x="454" y="230" width="92" height="28" rx="5" fill="#1f7a4f"/>
+<text x="500" y="249" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12" fill="#eafff3">开发板排针</text>
+<path d="M438 184 v26" stroke="#b23c0b" stroke-width="3.5" marker-end="url(#arr)"/>
+<path d="M562 184 v26" stroke="#b23c0b" stroke-width="3.5" marker-end="url(#arr)"/>
+<text x="448" y="176" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" fill="#a63a12" font-weight="700">捏胶壳</text>
+<text x="552" y="176" text-anchor="start" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" fill="#a63a12" font-weight="700">别捏线皮</text>
+<text x="500" y="326" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">到位时会有“咔”的一下手感</text>
+<rect x="672" y="98" width="296" height="322" rx="16" fill="#ffffff" stroke="#d5e1eb"/>
+<text x="688" y="130" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="16.5" font-weight="700" fill="#10243a" text-anchor="start">③ 轻拉检查</text>
+<text x="688" y="352" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#52657a" text-anchor="start">轻拉线身不松脱；通电后仍花屏或松动，</text>
+<text x="688" y="373" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="400" fill="#52657a" text-anchor="start">优先换质量更好的镀金母对母线。</text>
+<path d="M806 166 Q 840 140 806 112" fill="none" stroke="#1f9d68" stroke-width="8" stroke-linecap="round"/>
+<rect x="774" y="166" width="64" height="58" rx="6" fill="#2a2f37"/>
+<rect x="774" y="166" width="64" height="10" rx="4" fill="#3b424d"/>
+<rect x="762" y="224" width="88" height="26" rx="5" fill="#1f7a4f"/>
+<text x="806" y="242" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" fill="#eafff3">排针已插到底</text>
+<path d="M862 222 h34 M862 228 h34" stroke="#64748b" stroke-width="1.5"/>
+<text x="902" y="230" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#475569" text-anchor="start">约 1 mm</text>
+<circle cx="872" cy="160" r="16" fill="#1f9d68"/><path d="M865 160 l5 6 l10 -12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="806" y="288" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#166534" text-anchor="middle">✓ 胶壳平整、针不歪、无铜裸露</text>
+<text x="806" y="312" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#166534" text-anchor="middle">✓ 两端都插在排针上，没插进塑料</text>
+<rect x="32" y="438" width="936" height="72" rx="14" fill="#fff4ec" stroke="#f3c7a8"/>
+<text x="50" y="466" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="700" fill="#a63a12" text-anchor="start">✗ 常见错法：捏着线皮硬推（线皮脱出）   ✗ 斜着捅（把公针顶弯）   ✗ 只插一半（碰一下就花屏/断线）</text>
+<text x="50" y="492" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="400" fill="#7c3a16" text-anchor="start">✗ 两根线硬塞一个 3V3 孔（会撑松排针）→ 找旁边另一个 3V3 针；✗ 插完不检查就通电 → 先断电复核 GND、VCC、BLK。</text>
+</svg>

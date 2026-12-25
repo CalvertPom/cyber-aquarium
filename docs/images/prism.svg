@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-label="佩珀尔幻象摆放示意（侧视，具体支架可以自己搭）">
+<defs>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="135%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f2238" flood-opacity=".14"/></filter>
+<linearGradient id="pcbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17324f"/><stop offset="1" stop-color="#0c1e34"/></linearGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c7e9e"/><stop offset=".55" stop-color="#0d4d70"/><stop offset="1" stop-color="#08233d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8dd8c"/><stop offset=".55" stop-color="#d9a93a"/><stop offset="1" stop-color="#a2731b"/></linearGradient>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b23c0b"/></marker>
+</defs>
+<rect width="900" height="500" rx="20" fill="#f4f8fb"/>
+<text x="32" y="46" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="25" font-weight="700" fill="#10243a">佩珀尔幻象摆放示意（侧视，具体支架可以自己搭）</text>
+<text x="32" y="74" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#52657a">屏幕平放朝上；30×30 mm 半透半反棱镜斜放在屏幕上方约 45°，眼睛从斜上方看棱镜反射的画面。</text>
+
+<rect x="260" y="352" width="360" height="22" rx="8" fill="#1d2b3a"/>
+<rect x="274" y="346" width="332" height="10" rx="4" fill="#35c6d6" opacity=".85"/>
+<text x="440" y="402" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="700" fill="#16324e" text-anchor="middle">1.54 寸屏（水平放置，画面朝上）</text>
+<g filter="url(#sh)"><path d="M440 160 L532 252 L440 344 L348 252 Z" fill="#bde9f4" fill-opacity=".55" stroke="#2d8fb0" stroke-width="3"/><path d="M440 160 L348 252 L440 344" fill="none" stroke="#8fd6ea" stroke-width="2" opacity=".8"/><path d="M356 252 L524 252" stroke="#2d8fb0" stroke-width="2" stroke-dasharray="7 6" opacity=".85"/></g>
+<text x="440" y="220" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14" font-weight="700" fill="#0c4a63" text-anchor="middle">分光棱镜 30×30</text>
+<text x="440" y="240" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#2b6478" text-anchor="middle">45° 半透半反</text>
+<path d="M400 348 L400 304" stroke="#f5a623" stroke-width="4" stroke-dasharray="7 5"/>
+<path d="M400 304 L756 304" stroke="#f5a623" stroke-width="4" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<circle cx="400" cy="304" r="6" fill="#f5a623"/>
+<path d="M766 279 Q792 304 766 329 Q740 304 766 279Z" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<circle cx="762" cy="304" r="9" fill="#2f78d8"/><circle cx="759" cy="301" r="3" fill="#fff"/>
+<text x="766" y="356" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">眼睛</text>
+<g opacity=".9"><path d="M340 128 Q370 102 402 120 Q424 132 448 118 L448 142 Q370 156 340 142Z" fill="#ffd36b" stroke="#f0a92e"/><circle cx="360" cy="124" r="4" fill="#3a2c12"/><path d="M340 138 L312 130 L340 148Z" fill="#ffd36b" stroke="#f0a92e"/></g>
+<text x="392" y="96" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#a45a00" text-anchor="middle">看到的悬浮虚像</text>
+<text x="36" y="160" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1f3349" text-anchor="start">① 先不装棱镜：确认屏幕</text>
+<text x="36" y="182" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13" font-weight="400" fill="#52657a" text-anchor="start">   能正常显示鱼缸画面。</text>
+<text x="36" y="222" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1f3349" text-anchor="start">② 屏幕平放，棱镜斜架在</text>
+<text x="36" y="244" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13" font-weight="400" fill="#52657a" text-anchor="start">   屏幕上方，斜面向光。</text>
+<text x="36" y="284" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1f3349" text-anchor="start">③ 眼睛在斜上方微调前后，</text>
+<text x="36" y="306" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13" font-weight="400" fill="#52657a" text-anchor="start">   找到最亮、最完整的虚像。</text>
+<rect x="32" y="436" width="836" height="40" rx="10" fill="#fff8ec" stroke="#f0d2a8"/>
+<text x="48" y="461" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#7c4a12" text-anchor="start">虚像亮度取决于环境光：背景越暗越明显；角度微调影响很大，画面上下颠倒时把棱镜转 90° 或换观察方向。</text>
+</svg>

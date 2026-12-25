@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" role="img" aria-label="最容易踩的坑：Type-C 线分「传数据」和「只充电」">
+<defs>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="135%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f2238" flood-opacity=".14"/></filter>
+<linearGradient id="pcbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17324f"/><stop offset="1" stop-color="#0c1e34"/></linearGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c7e9e"/><stop offset=".55" stop-color="#0d4d70"/><stop offset="1" stop-color="#08233d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8dd8c"/><stop offset=".55" stop-color="#d9a93a"/><stop offset="1" stop-color="#a2731b"/></linearGradient>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b23c0b"/></marker>
+</defs>
+<rect width="1000" height="590" rx="20" fill="#f4f8fb"/>
+<text x="32" y="46" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="25" font-weight="700" fill="#10243a">最容易踩的坑：Type-C 线分「传数据」和「只充电」</text>
+<text x="32" y="74" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="15" fill="#52657a">两根线外观几乎一模一样；充电线也能点亮板子，但电脑永远认不到端口 —— 灯亮 ≠ 能烧录。</text>
+
+<rect x="32" y="98" width="452" height="356" rx="18" fill="#f0fbf5" stroke="#8fd3b0" stroke-width="1.5"/>
+<rect x="32" y="98" width="452" height="52" rx="18" fill="#1f9d68"/><rect x="32" y="128" width="452" height="22" fill="#1f9d68"/>
+<text x="54" y="132" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">✅ 传数据版（烧录必须用这种）</text>
+<rect x="60" y="176" width="160" height="92" rx="16" fill="#233044"/>
+<rect x="60" y="176" width="160" height="20" rx="10" fill="#33465f"/>
+<path d="M80 208 h120" stroke="#df3b3b" stroke-width="6" stroke-linecap="round"/>
+<text x="232" y="212" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c" text-anchor="start">红 VBUS</text>
+<path d="M80 222 h120" stroke="#2f3136" stroke-width="6" stroke-linecap="round"/>
+<text x="232" y="226" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">黑 GND</text>
+<path d="M80 236 h120" stroke="#2f9e62" stroke-width="6" stroke-linecap="round"/>
+<text x="232" y="240" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">绿 D+</text>
+<path d="M80 250 h120" stroke="#e8edf2" stroke-width="6" stroke-linecap="round"/>
+<text x="232" y="254" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#64748b" text-anchor="start">白 D-</text>
+<text x="60" y="298" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#166534" text-anchor="start">至少 4 根线芯：红/黑供电 + 绿/白数据</text>
+<circle cx="70" cy="332" r="9" fill="#1f9d68"/><path d="M65 332 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="337" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#18422f" text-anchor="start">用这根线连手机和电脑，手机会弹「传输文件」</text>
+<circle cx="70" cy="362" r="9" fill="#1f9d68"/><path d="M65 362 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="367" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#18422f" text-anchor="start">线身或包装写明：USB 2.0 / Data / 480Mbps</text>
+<circle cx="70" cy="392" r="9" fill="#1f9d68"/><path d="M65 392 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="397" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#18422f" text-anchor="start">插上后设备管理器新增「USB 串行设备 (COMx)」</text>
+<circle cx="70" cy="422" r="9" fill="#1f9d68"/><path d="M65 422 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="427" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#18422f" text-anchor="start">原装手机数据线、移动硬盘线通常都可以</text>
+<rect x="516" y="98" width="452" height="356" rx="18" fill="#fff6f2" stroke="#f0b49c" stroke-width="1.5"/>
+<rect x="516" y="98" width="452" height="52" rx="18" fill="#d95330"/><rect x="516" y="128" width="452" height="22" fill="#d95330"/>
+<text x="538" y="132" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">❌ 普通充电版（灯会亮，但烧不了）</text>
+<rect x="544" y="176" width="160" height="92" rx="16" fill="#233044"/>
+<rect x="544" y="176" width="160" height="20" rx="10" fill="#33465f"/>
+<path d="M564 215 h120" stroke="#df3b3b" stroke-width="6" stroke-linecap="round"/>
+<text x="716" y="219" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c" text-anchor="start">红 VBUS</text>
+<path d="M564 241 h120" stroke="#2f3136" stroke-width="6" stroke-linecap="round"/>
+<text x="716" y="245" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">黑 GND</text>
+<text x="544" y="298" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#9a3412" text-anchor="start">只有红/黑两根电源芯，没有数据线芯</text>
+<circle cx="554" cy="332" r="9" fill="#d95330"/><path d="M550 328 l8 9 M558 328 l-8 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="572" y="337" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#7a2e14" text-anchor="start">插电脑只显示「充电」，手机不弹文件传输</text>
+<circle cx="554" cy="362" r="9" fill="#d95330"/><path d="M550 358 l8 9 M558 358 l-8 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="572" y="367" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#7a2e14" text-anchor="start">只标 60W / 100W / 快充，不提 Data / USB 2.0</text>
+<circle cx="554" cy="392" r="9" fill="#d95330"/><path d="M550 388 l8 9 M558 388 l-8 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="572" y="397" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#7a2e14" text-anchor="start">板子电源灯亮，但设备管理器端口列表没变化</text>
+<circle cx="554" cy="422" r="9" fill="#d95330"/><path d="M550 418 l8 9 M558 418 l-8 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="572" y="427" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="500" fill="#7a2e14" text-anchor="start">买设备送的赠品线、充电头附带的线最常踩雷</text>
+<rect x="32" y="476" width="936" height="88" rx="14" fill="#ffffff" stroke="#d5e1eb"/>
+<text x="50" y="506" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14.5" font-weight="700" fill="#10243a" text-anchor="start">30 秒判断法：① 插电脑看手机是否弹「传输文件」→ ② 看线身/包装有没有 Data / USB 2.0 / 480Mbps</text>
+<text x="50" y="532" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="14.5" font-weight="700" fill="#10243a" text-anchor="start">→ ③ 最准：设备管理器插拔前后对比，端口列表没新增就先换线，别急着重装驱动。</text>
+<text x="50" y="556" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif" font-size="13.5" font-weight="400" fill="#52657a" text-anchor="start">建议直接买明确标注「支持数据传输 / USB 2.0」的 Type-C 线，多备一根。</text>
+</svg>

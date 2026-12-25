@@ -37,18 +37,26 @@ jobs:
 
       - name: Package Windows one-click archive
         run: |
-          mkdir -p release
+          mkdir -p release/firmware release/工具下载 release/界面图 release/源码/离线库
           cp firmware/cyberaquarium-merged-16MB.bin release/
           cp "firmware/一键烧录.bat" release/
           cp "firmware/先看我.txt" release/
-          cp docs/firmware/*.bin release/
-          cp docs/firmware/SHA256SUMS release/
-          cp "docs/从买到玩.html" "release/赛博鱼缸-从买到玩.html"
-          cp -r docs/images release/images
+          cp docs/firmware/*.bin release/firmware/
+          sha256sum firmware/cyberaquarium-merged-16MB.bin | sed 's#  firmware/#  #' > release/firmware/SHA256SUMS.txt
+          cat docs/firmware/SHA256SUMS >> release/firmware/SHA256SUMS.txt
+          cp "extras/烧录地址与设置.txt" release/firmware/
+          cp extras/工具下载/* release/工具下载/
+          cp -r docs/images/. release/界面图/
+          sed 's#src="images/#src="界面图/#g' "docs/从买到玩.html" > "release/赛博鱼缸-从买到玩.html"
+          cp aquarium/*.h aquarium/*.ino aquarium/partitions.csv aquarium/README.md release/源码/
+          cp extras/离线库/*.zip release/源码/离线库/
           curl -fsSL https://github.com/espressif/esptool/releases/download/v5.3.0/esptool-v5.3.0-windows-amd64.zip -o esptool.zip
           unzip -oq esptool.zip -d esptool_tmp
           find esptool_tmp -name "esptool.exe" -exec cp {} release/esptool.exe \;
-          (cd release && zip -q -r ../cyber-aquarium-firmware.zip .)
+          mkdir -p pkg
+          cp -r release "pkg/赛博鱼缸-一键包"
+          (cd pkg && zip -q -r ../cyber-aquarium-firmware.zip "赛博鱼缸-一键包")
+          ls -la cyber-aquarium-firmware.zip
 
       - uses: softprops/action-gh-release@v2
         with:
@@ -63,6 +71,8 @@ jobs:
             - 修复左上角 HUD 饱食胶囊遮鱼：HUD 改为在鱼之前绘制，鱼游过左上角时不再被 HUD 遮罩
             - 修复左下角固定色带：焦散光斑横向分布收紧到屏幕中部、漂移收窄，最左光斑不再长期贴左下角
             - 说明文档《赛博鱼缸-从买到玩.html》同步更新游戏界面图（六种选择、屏幕画面、界面总览、手机控制台均含新叶羊形象）
+            - 新增 **Flash Download Tool 3.9.11 普通烧录**支持：`firmware/` 提供四段固件（0x0 / 0x8000 / 0xe000 / 0x10000）与烧录设置说明；包内 `工具下载/` 给出乐鑫官方直链、国内镜像 `dl.espressif.cn`、VC++ 运行库与 WCH 串口驱动地址
+            - 《从买到玩》指引重写：新增 8 根杜邦线接线图、杜邦线插法图示、Type-C「传数据版 vs 普通充电版」避坑图、Flash Download Tool 界面图解、佩珀尔幻象摆放图，并补全安装/镜像下载与故障速查
 
             **自 V1.5 起：**
 

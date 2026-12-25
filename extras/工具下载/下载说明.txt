@@ -1,0 +1,33 @@
+Flash Download Tool 3.9.11 与所需组件 · 下载地址说明
+=====================================================
+
+1. Flash Download Tool 3.9.11（乐鑫官方，ZIP 约 24.7MB，解压即用，免安装）
+   官方直链： https://dl.espressif.com/public/flash_download_tool.zip
+   国内镜像： https://dl.espressif.cn/public/flash_download_tool.zip
+   官方页面： https://www.espressif.com.cn/zh-hans/support/download/other-tools
+   说明：上面两个 ZIP 实测为同一个文件（25,943,693 字节），解压后是
+         flash_download_tool\flash_download_tool_3.9.11.exe。
+         先“全部解压到…”到纯英文路径（如 D:\flash_download_tool），再双击 exe。
+         若 Windows SmartScreen 拦截：更多信息 → 仍要运行。
+
+2. VC++ 2015-2022 运行库（运行库 DLL 缺失时才需要；工具是 32 位 exe，x86 必装）
+   x86： https://aka.ms/vs/17/release/vc_redist.x86.exe   （约 14 MB）
+   x64： https://aka.ms/vs/17/release/vc_redist.x64.exe   （约 25 MB，可选）
+   报错提示 VCRUNTIME140.dll / MSVCP140.dll / api-ms-win-crt-*.dll 时安装。
+
+3. WCH 串口驱动（设备管理器带黄色感叹号 / 认不出 CH343 CH340 时）
+   CH343（本板常见，设备 ID VID_1A86&PID_55D3）： https://www.wch.cn/downloads/CH343SER_EXE.html
+   CH340（老批次板）：                              https://www.wch.cn/downloads/CH341SER_EXE.html
+   Windows 10/11 多数会自动装好“USB 串行设备”，装不上再手动装驱动。
+
+4. 固件文件
+   本包已自带：firmware\ 里的四段 bin，以及根目录的 cyberaquarium-merged-16MB.bin。
+   备用 GitHub Release： https://github.com/CalvertPom/cyber-aquarium/releases/latest
+   源码仓库： https://github.com/CalvertPom/cyber-aquarium
+
+5. 还需要
+   * 一根能传数据的 Type-C 线（普通充电线灯亮但认不到 COM 口）
+   * 板子插标 COM 的接口
+   * 详细图文步骤见包内《赛博鱼缸-从买到玩.html》第 3、5 节
+
+注意：本包没有捆绑 flash_download_tool 的 Windows 可执行文件，请从上面官方/国内镜像地址下载一次。
