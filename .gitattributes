@@ -1,5 +1,6 @@
 * text=auto
-*.bat text eol=crlf
+# *.bat 用 GBK(ANSI) 编码保存（中文 Windows cmd 原生代码页），按二进制原样保留
+*.bat -text
 *.yml text eol=lf
 *.py text eol=lf
 *.md text eol=lf

@@ -1,35 +1,51 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul 2>nul
+setlocal
 cd /d "%~dp0"
-title èµ›åšé±¼ç¼¸ CyberAquarium ä¸€é”®çƒ§å½•
+title Èü²©Óã¸× CyberAquarium ¡¤ Ò»¼üÉÕÂ¼
 
 echo ============================================
-echo   èµ›åšé±¼ç¼¸ CyberAquarium Â· ä¸€é”®çƒ§å½•
+echo   Èü²©Óã¸× CyberAquarium ¡¤ Ò»¼üÉÕÂ¼
 echo ============================================
 echo.
-echo çƒ§å½•å‰è¯·ç¡®è®¤ï¼š
-echo   1. å·²æ–­ç”µæŒ‰æŽ¥çº¿è¡¨æŽ¥å¥½ 8 æ ¹æœé‚¦çº¿
-echo   2. ç”¨ã€Œèƒ½ä¼ æ•°æ®ã€çš„ Type-C çº¿æ’æ¿å­æ ‡ COM çš„æŽ¥å£
-echo   3. å¦ä¸€ç«¯æ’ç”µè„‘ USB å£ï¼Œæ¿å­ç”µæºç¯äº®
+echo ÉÕÂ¼Ç°ÇëÈ·ÈÏ£º
+echo   1. ÒÑ¶Ïµç°´½ÓÏß±í½ÓºÃ 8 ¸ù¶Å°îÏß
+echo   2. ÓÃ"ÄÜ´«Êý¾Ý"µÄ Type-C Ïß²å°å×Ó±ê COM µÄ½Ó¿Ú
+echo   3. ÁíÒ»¶Ë²åµçÄÔ USB ¿Ú£¬°å×ÓµçÔ´µÆÁÁ
 echo.
-set "PORT="
-set /p PORT=è¯·è¾“å…¥è®¾å¤‡ç®¡ç†å™¨é‡Œçš„ COM å£å·ï¼ˆä¾‹å¦‚ COM3ï¼Œç›´æŽ¥å›žè½¦é»˜è®¤ COM3ï¼‰ï¼š
+set "PORT=COM3"
+set /p "PORT=ÇëÊäÈëÉè±¸¹ÜÀíÆ÷ÀïµÄ COM ¿ÚºÅ£¬ÀýÈç COM3£¬Ö±½Ó»Ø³µÄ¬ÈÏ COM3£º"
+set "PORT=%PORT: =%"
 if "%PORT%"=="" set "PORT=COM3"
+set "ESPTOOL=%~dp0esptool.exe"
+set "IMAGE=%~dp0cyberaquarium-merged-16MB.bin"
+if not exist "%ESPTOOL%" (
+  echo.
+  echo [´íÎó] ÕÒ²»µ½ esptool.exe ¡£ÇëÏÈ°ÑÑ¹Ëõ°üÈ«²¿½âÑ¹µ½ÈÎÒâÎÄ¼þ¼Ð£¬ÔÙË«»÷½âÑ¹³öÀ´µÄ Ò»¼üÉÕÂ¼.bat ¡£
+  pause
+  exit /b 1
+)
+if not exist "%IMAGE%" (
+  echo.
+  echo [´íÎó] ÕÒ²»µ½ cyberaquarium-merged-16MB.bin ¡£ÇëÏÈ°ÑÑ¹Ëõ°üÈ«²¿½âÑ¹µ½ÈÎÒâÎÄ¼þ¼Ð£¬ÔÙË«»÷½âÑ¹³öÀ´µÄ Ò»¼üÉÕÂ¼.bat ¡£
+  pause
+  exit /b 1
+)
 echo.
-echo æ­£åœ¨çƒ§å½•åˆ° %PORT% ï¼Œå…¨ç¨‹çº¦ 1.5 åˆ†é’Ÿâ€¦â€¦
-echo è‹¥é•¿æ—¶é—´åœåœ¨ Connecting....ï¼Œè¯·æŒ‰ä½æ¿å­ BOOT é”®ä¸æ”¾ï¼Œçœ‹åˆ°å¼€å§‹ä¼ è¾“å†æ¾æ‰‹ã€‚
+echo ÕýÔÚÉÕÂ¼µ½ %PORT% £¬È«³ÌÔ¼ 1.5 ·ÖÖÓ¡­¡­
+echo Èô³¤Ê±¼äÍ£ÔÚ Connecting....£¬Çë°´×¡°å×Ó BOOT ¼ü²»·Å£¬¿´µ½¿ªÊ¼´«ÊäÔÙËÉÊÖ¡£
 echo.
-esptool.exe --chip esp32s3 --port %PORT% --baud 115200 write_flash -z 0x0 cyberaquarium-merged-16MB.bin
+"%ESPTOOL%" --chip esp32s3 --port %PORT% --baud 115200 write_flash -z 0x0 "%IMAGE%"
 if errorlevel 1 (
   echo.
-  echo [å¤±è´¥] è¯·æ£€æŸ¥ COM å£å·ã€æ•°æ®çº¿ã€BOOT é”®ï¼Œå¹¶æ‰“å¼€ã€Šèµ›åšé±¼ç¼¸-ä»Žä¹°åˆ°çŽ©.htmlã€‹æ•…éšœé€ŸæŸ¥è¡¨ã€‚
+  echo [Ê§°Ü] Çë¼ì²é COM ¿ÚºÅ¡¢Êý¾ÝÏß¡¢BOOT ¼ü£¬²¢´ò¿ª¡¶Èü²©Óã¸×-´ÓÂòµ½Íæ.html¡·¹ÊÕÏËÙ²é±í¡£
   pause
   exit /b 1
 )
 echo.
 echo ============================================
-echo   çƒ§å½•å®Œæˆï¼å¯ä»¥å¼€å§‹çŽ©äº†
-echo   æ‰‹æœº WiFi è¿žæŽ¥çƒ­ç‚¹ CyberAquariumï¼ˆæ— å¯†ç ï¼‰
-echo   æµè§ˆå™¨æ‰“å¼€ http://192.168.4.1/
+echo   ÉÕÂ¼Íê³É£¡¿ÉÒÔ¿ªÊ¼ÍæÁË
+echo   ÊÖ»ú WiFi Á¬½ÓÈÈµã CyberAquarium£¬ÎÞÃÜÂë
+echo   ä¯ÀÀÆ÷´ò¿ª http://192.168.4.1/
 echo ============================================
 pause
